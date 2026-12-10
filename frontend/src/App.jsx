@@ -5,6 +5,7 @@ import { LangCtx, STR } from './i18n.jsx'
 import Overview from './pages/Overview.jsx'
 import Replay from './pages/Replay.jsx'
 import Inspector from './pages/Inspector.jsx'
+import { Aurora, NavPill, Watchman } from './extras.jsx'
 
 function load(key, dflt) { try { return localStorage.getItem(key) || dflt } catch { return dflt } }
 function save(key, v) { try { localStorage.setItem(key, v) } catch { /* private mode */ } }
@@ -36,6 +37,7 @@ export default function App() {
 
   return (
     <LangCtx.Provider value={{ lang, t }}>
+      <Aurora />
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }}>{t.skip}</a>
       <header className="hdr">
         <div className="wrap">
@@ -43,6 +45,7 @@ export default function App() {
             <Logo size={40} /><b>Night Watch</b><small>{t.brandSub}</small>
           </Link>
           <nav className={`nav ${open ? 'open' : ''}`} aria-label="Main">
+            <NavPill />
             {links.map(([to, label]) => (
               <NavLink key={to} to={to} end onClick={() => setOpen(false)}>{label}</NavLink>
             ))}
@@ -73,6 +76,7 @@ export default function App() {
         </Routes>
       </main>
 
+      <Watchman />
       <footer className="ftr">
         <div className="wrap">
           <div className="ftr-top">
