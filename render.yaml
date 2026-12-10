@@ -9,9 +9,49 @@ services:
     healthCheckPath: /health
     autoDeploy: true
     envVars:
-      - key: ANTHROPIC_API_KEY
-        sync: false
-      - key: LLM_MODEL
-        value: claude-sonnet-5-5
       - key: PYTHON_VERSION
         value: 3.12.7
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: DEEPSEEK_API_KEY
+        sync: false
+      - key: ANTHROPIC_MODELS
+        sync: false
+      - key: OPENAI_MODELS
+        sync: false
+      - key: GEMINI_MODELS
+        sync: false
+      - key: GROQ_MODELS
+        sync: false
+      - key: OPENROUTER_MODELS
+        sync: false
+      - key: DEEPSEEK_MODELS
+        sync: false
+      - key: LLM_TIMEOUT_S
+        sync: false
+      - key: LLM_MAX_CONCURRENCY
+        sync: false
+      - key: COMPILE_VOTES
+        sync: false
+      - key: COMPILE_EARLY_AGREE
+        sync: false
+      - key: COMPILE_DEADLINE_S
+        sync: false
+      - key: RULE_CACHE
+        sync: false
+      - key: SESSION_TTL_HOURS
+        sync: false
+      - key: REASON_MODE
+        sync: false
+      - key: DUP_IGNORE_RECEIVED_AT
+        sync: false
+      - key: ENABLE_DEMO
+        sync: false
