@@ -11,28 +11,21 @@ import time
 from collections import Counter
 from pathlib import Path
 
-import httpx
+from . import llm
+from .features import KNOWN_FACTS, facts_in
 
 log = logging.getLogger("nightwatch.compiler")
 
 HERE = Path(__file__).parent
 PROMPT = (HERE / "prompt.md").read_text(encoding="utf-8")
-CACHE_FILE = Path(os.getenv("RULE_CACHE_FILE", str(HERE / "rule_cache.json")))
+CACHE_FILE = Path(os.getenv("RULE_CACHE") or HERE / "rule_cache.json")
 
 DEADLINE_S = float(os.getenv("COMPILE_DEADLINE_S", "6.5"))
 VOTES = int(os.getenv("COMPILE_VOTES", "3"))
-CALL_TIMEOUT_S = float(os.getenv("LLM_CALL_TIMEOUT_S", "6.0"))
+EARLY_AGREE = int(os.getenv("COMPILE_EARLY_AGREE", "2"))
 MAX_RULES = int(os.getenv("MAX_RULES", "50"))
 MAX_TEXT = int(os.getenv("MAX_RULE_TEXT", "4000"))
 MAX_DEPTH = 8
-_sem: asyncio.Semaphore | None = None
-
-
-def _llm_sem():
-    global _sem
-    if _sem is None:
-        _sem = asyncio.Semaphore(int(os.getenv("LLM_CONCURRENCY", "16")))
-    return _sem
 
 DECISIONS = {"APPROVE", "HOLD", "DECLINE"}
 REASONS = {"ACCOUNT_TAKEOVER", "MULE_ACTIVITY", "SOCIAL_ENGINEERING_SCAM", "CARD_TESTING",
@@ -154,113 +147,74 @@ def _extract_json(text: str):
     raise BadRule("no json")
 
 
-# ---------------------------------------------------------------- LLM providers
-_client: httpx.AsyncClient | None = None
+# ---------------------------------------------------------------- LLM votes
+def _bad_fact(r: dict):
+    names: list = []
+    facts_in(r["when"], names)
+    for n in names:
+        if n not in KNOWN_FACTS and not n.startswith(("event.", "undefined.")):
+            return n
+    return None
 
 
-def _http():
-    global _client
-    if _client is None:
-        _client = httpx.AsyncClient(timeout=CALL_TIMEOUT_S)
-    return _client
+async def vote(text: str, provider: str, model: str) -> dict:
+    """One vote. Re-asks once if the answer uses a fact name outside the keyword table."""
+    user = "Rule text:\n" + json.dumps(text, ensure_ascii=False)
+    r = normalize(_extract_json(await llm.complete(provider, model, PROMPT, user)))
+    bad = _bad_fact(r)
+    if bad:
+        user += (f"\n\nFact {bad} is not in the keyword table. "
+                 "Use the exact keyword or undefined.<name>.")
+        r = normalize(_extract_json(await llm.complete(provider, model, PROMPT, user)))
+    return r
 
 
-async def _anthropic(text: str) -> str:
-    key = os.environ["ANTHROPIC_API_KEY"]
-    model = os.getenv("LLM_MODEL", "claude-sonnet-5-5")
-    base = os.getenv("ANTHROPIC_API_URL", "https://api.anthropic.com").rstrip("/")
-    body = {
-        "model": model,
-        "max_tokens": 1200,
-        "temperature": 0,
-        "system": [{"type": "text", "text": PROMPT, "cache_control": {"type": "ephemeral"}}],
-        "messages": [
-            {"role": "user", "content": "Rule text:\n" + json.dumps(text, ensure_ascii=False)},
-        ],
-    }
-    r = await _http().post(f"{base}/v1/messages", json=body, headers={
-        "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
-    r.raise_for_status()
-    data = r.json()
-    return "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text")
-
-
-async def _openai(text: str) -> str:
-    key = os.environ["OPENAI_API_KEY"]
-    base = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
-    model = os.getenv("OPENAI_MODEL", "gpt-4o")
-    body = {
-        "model": model, "temperature": 0,
-        "messages": [{"role": "system", "content": PROMPT},
-                     {"role": "user", "content": "Rule text:\n" + json.dumps(text, ensure_ascii=False)}],
-    }
-    r = await _http().post(f"{base}/chat/completions", json=body,
-                           headers={"Authorization": f"Bearer {key}"})
-    r.raise_for_status()
-    return r.json()["choices"][0]["message"]["content"]
-
-
-def _providers():
-    p = []
-    if os.getenv("ANTHROPIC_API_KEY"):
-        p.append(_anthropic)
-    if os.getenv("OPENAI_API_KEY"):
-        p.append(_openai)
-    return p
-
-
-async def _one_vote(text: str):
-    last = None
-    for prov in _providers():
-        try:
-            async with _llm_sem():
-                raw = await prov(text)
-            return normalize(_extract_json(raw))
-        except Exception as e:  # try the next provider
-            last = e
-            log.warning("vote failed via %s: %r", prov.__name__, e)
-    raise BadRule(f"no provider: {last!r}")
-
-
-async def compile_text(text: str, deadline: float) -> dict:
-    k = _key(text)
-    if k in _cache:
-        return _cache[k]
-    if not _providers():
-        raise CompileFailed("no LLM provider configured")
-    tasks = [asyncio.create_task(_one_vote(text)) for _ in range(max(1, VOTES))]
-    counts: Counter = Counter()
-    by_canon: dict[str, dict] = {}
-    need = VOTES // 2 + 1
+async def _round(text, voters, deadline, counts, by_canon):
+    """Run votes until EARLY_AGREE identical answers or the deadline. Returns the agreed rule or None."""
+    tasks = [asyncio.create_task(vote(text, p, m)) for p, m in voters]
     try:
         pending = set(tasks)
         while pending:
             left = deadline - time.monotonic()
             if left <= 0:
                 break
-            done, pending = await asyncio.wait(pending, timeout=left,
-                                               return_when=asyncio.FIRST_COMPLETED)
+            done, pending = await asyncio.wait(pending, timeout=left, return_when=asyncio.FIRST_COMPLETED)
             for t in done:
                 if t.exception() is None:
-                    r = t.result()
-                    c = canon(r)
+                    c = canon(t.result())
                     counts[c] += 1
-                    by_canon[c] = r
-                    if counts[c] >= need:
-                        _cache[k] = r
-                        _save_cache()
-                        return r
+                    by_canon[c] = t.result()
+                    if counts[c] >= EARLY_AGREE:
+                        return t.result()
     finally:
         for t in tasks:
             if not t.done():
                 t.cancel()
-    if counts:
+    return None
+
+
+async def compile_text(text: str, deadline: float) -> dict:
+    k = _key(text)
+    if k in _cache:
+        return _cache[k]
+    pool = llm.voters(VOTES * 2)
+    if not pool:
+        raise CompileFailed("no LLM provider configured")
+    counts: Counter = Counter()
+    by_canon: dict[str, dict] = {}
+    agreed = await _round(text, pool[:VOTES], deadline, counts, by_canon)
+    if agreed is None and not counts and deadline - time.monotonic() > 1.0:
+        agreed = await _round(text, pool[VOTES:], deadline, counts, by_canon)  # retry once, next voters
+    if agreed is None and counts:
         best, n = counts.most_common(1)[0]
-        if n >= 2:
-            _cache[k] = by_canon[best]
-            _save_cache()
-        return by_canon[best]
-    raise CompileFailed(f"no valid vote for rule text: {text[:80]!r}")
+        agreed = by_canon[best]
+        if n < EARLY_AGREE:
+            return agreed  # single vote: use it, but do not cache an unconfirmed answer
+    if agreed is None:
+        raise CompileFailed(f"no valid vote for rule text: {text[:80]!r}")
+    _cache[k] = agreed
+    _save_cache()
+    return agreed
 
 
 async def compile_ruleset(ruleset: dict) -> list[dict]:

@@ -275,7 +275,7 @@ async def test_demo_endpoint(c):
     assert r.json() == {"error": "MALFORMED_JSON"}
 
 
-@pytest.mark.skipif(not (__import__("os").getenv("ANTHROPIC_API_KEY") or __import__("os").getenv("OPENAI_API_KEY")),
+@pytest.mark.skipif(not __import__("app.llm").llm.enabled(),
                     reason="needs an LLM key")
 async def test_llm_night0_compiles_exactly():
     import time as _t
