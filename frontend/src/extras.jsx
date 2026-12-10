@@ -2,9 +2,24 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { X } from 'lucide-react'
 import { API } from './api.js'
+import { startGradient } from './gradient.js'
 
 // Living gradient: three blurred blobs drifting on transforms only. Frozen by reduced motion and "still".
-export function Aurora() {
+// Live WebGL2 wave gradient behind the page; the CSS blobs stay as the no-WebGL2 fallback.
+export function LiveGradient() {
+  const ref = useRef(null)
+  const [gl, setGl] = useState(true)
+  useEffect(() => {
+    let stop = null
+    try { stop = startGradient(ref.current, () => setGl(false)) } catch (e) { console.warn('live gradient off:', e) }
+    if (!stop) setGl(false)
+    return () => stop?.()
+  }, [])
+  useEffect(() => { document.documentElement.classList.toggle('no-gl', !gl) }, [gl])
+  return gl ? <canvas ref={ref} className="live-gl" aria-hidden="true" /> : <Aurora />
+}
+
+function Aurora() {
   return (
     <div className="aurora" aria-hidden="true">
       <span className="blob b1" /><span className="blob b2" /><span className="blob b3" />
