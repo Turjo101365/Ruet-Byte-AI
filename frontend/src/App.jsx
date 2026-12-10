@@ -107,7 +107,7 @@ export default function App() {
             </div>
           </div>
           <p className="ftr-note ftr-credits">{t.photoCredit}{' '}
-            {[['15399602', 'skyline'], ['33704204', 'Dhaka street'], ['26904571', 'Dhaka highway'], ['5480781', 'server racks'], ['5332468', 'contactless'], ['4508751', 'data center'], ['4199525', 'phone pay']].map(([id, n], i) => (
+            {[['5480781', 'server racks'], ['5332468', 'contactless'], ['4508751', 'data center'], ['4199525', 'phone pay']].map(([id, n], i) => (
               <span key={id}>{i ? ', ' : ''}<a href={`https://www.pexels.com/photo/${id}/`} target="_blank" rel="noreferrer" style={{ textDecoration: 'underline' }}>{n}</a></span>
             ))}
           </p>

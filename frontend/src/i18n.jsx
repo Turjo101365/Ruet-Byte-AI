@@ -3,7 +3,7 @@ import { createContext, useContext } from 'react'
 // UI strings only. Event data, rule texts and codes are never translated.
 export const STR = {
   en: {
-    galLabel: 'Byte City, after dark', galTitle: 'The night shift never sleeps, and neither does the money.', gal1: 'The city lights stay on, and so do the transfers.', gal2: 'Dhaka at night: every shop, every rickshaw, every payment.', gal3: 'Traffic keeps moving after midnight. So do the events.', galPay: 'One tap, one event, one decision in under 8 s.', photoCredit: 'Photos from Pexels:',
+    galPay: 'One tap, one event, one decision in under 8 s.', photoCredit: 'Photos from Pexels:',
     sortLabel: 'Out of order, answered in order', sortTitle: 'Late events wait their turn.', sortAria: 'Events arrive as seq 3, 1, 2; seq 3 waits in the buffer until 1 and 2 are processed.',
     sortBody: 'Events can arrive shuffled. A seq that comes early waits in the reorder buffer and its HTTP call stays open. When the missing seqs arrive, everything runs in order. If a gap lasts 1500 ms, the missing seqs are given up and the queue moves on.',
     sortArrive: 'arrives', sortBuffer: 'reorder buffer', sortProcess: 'processed in order',
@@ -43,7 +43,7 @@ export const STR = {
     error: 'Could not reach the backend.',
   },
   bn: {
-    galLabel: 'রাতের Byte City', galTitle: 'নাইট শিফট ঘুমায় না, টাকাও থামে না।', gal1: 'শহরের আলো জ্বলে থাকে, ট্রান্সফারও চলতে থাকে।', gal2: 'রাতের ঢাকা: প্রতিটি দোকান, প্রতিটি রিকশা, প্রতিটি পেমেন্ট।', gal3: 'মধ্যরাতের পরও রাস্তা চলে। ইভেন্টও চলে।', galPay: 'একটি ট্যাপ, একটি ইভেন্ট, ৮ সেকেন্ডের মধ্যে একটি সিদ্ধান্ত।', photoCredit: 'ছবি Pexels থেকে:',
+    galPay: 'একটি ট্যাপ, একটি ইভেন্ট, ৮ সেকেন্ডের মধ্যে একটি সিদ্ধান্ত।', photoCredit: 'ছবি Pexels থেকে:',
     sortLabel: 'এলোমেলো আসে, ক্রমে উত্তর', sortTitle: 'দেরির ইভেন্ট নিজের পালার জন্য অপেক্ষা করে।', sortAria: 'ইভেন্ট আসে seq 3, 1, 2 ক্রমে; 1 ও 2 প্রসেস না হওয়া পর্যন্ত seq 3 বাফারে অপেক্ষা করে।',
     sortBody: 'ইভেন্ট এলোমেলো আসতে পারে। আগে আসা seq রিঅর্ডার বাফারে অপেক্ষা করে, তার HTTP কল খোলা থাকে। বাকি seq এলে সব ক্রমে চলে। কোনো ফাঁক 1500 ms থাকলে হারানো seq বাদ দিয়ে সারি এগিয়ে যায়।',
     sortArrive: 'আসে', sortBuffer: 'রিঅর্ডার বাফার', sortProcess: 'ক্রমে প্রসেস',
