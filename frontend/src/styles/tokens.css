@@ -1,27 +1,33 @@
-/* Night Watch "night ledger" theme: dark by default, light available. */
-:root, [data-theme="dark"] {
-  --bg: #0a0f1c; --bg2: #0e1526; --panel: #111a2e; --panel2: #16213a;
-  --ink: #e6ebf5; --mute: #8b97b0; --rule: #233150; --rule2: #2f4066;
-  --signal: #ffb547; --signalink: #1a1200;
-  --approve: #34d1b6; --approvebg: rgb(52 209 182 / .12);
-  --hold: #ffb547; --holdbg: rgb(255 181 71 / .14);
-  --decline: #ff6b6b; --declinebg: rgb(255 107 107 / .13);
-  --ack: #8b97b0; --ackbg: rgb(139 151 176 / .13);
-  --grid: rgb(120 150 220 / .07);
-  --sans: "Space Grotesk Variable", "Noto Sans Bengali Variable", system-ui, sans-serif;
+/* Night Watch theme: paper + serif editorial, crimson accent, window cards. */
+:root, [data-theme="light"] {
+  --bg: #faf9f7; --bg2: #f3f1ec; --panel: #ffffff; --panel2: #f6f4ef;
+  --ink: #14161c; --ink2: #3d434e; --mute: #6b7280; --rule: #e6e3dd; --rule2: #cbc6bb;
+  --accent: #a5123a; --accent-h: #830e2e; --accentwash: #fdeff3; --accentink: #fff;
+  --approve: #0b7a6b; --approvebg: #e8f8f4;
+  --hold: #a8620a; --holdbg: #fdf3e6;
+  --decline: #a5123a; --declinebg: #fdeff3;
+  --ack: #6b7280; --ackbg: #f1efea;
+  --indigo: #3538b8; --indigowash: #eeefff;
+  --bar-coral: #ff7a6b; --bar-sky: #5aa9f0; --bar-green: #4ccc6e; --bar-yellow: #f7cf3c;
+  --ribbon: #fbf0d6; --hard: #14161c;
+  --wash: radial-gradient(60% 70% at 15% 20%, #e3e6ff 0%, transparent 60%), radial-gradient(50% 60% at 85% 30%, #fde4ea 0%, transparent 60%), radial-gradient(60% 60% at 50% 100%, #dff5ea 0%, transparent 60%);
+  --serif: "Fraunces Variable", "Noto Sans Bengali Variable", Georgia, serif;
+  --sans: "Inter Variable", "Noto Sans Bengali Variable", system-ui, sans-serif;
   --mono: "JetBrains Mono Variable", "Noto Sans Bengali Variable", ui-monospace, monospace;
-  --r: 6px; --shadow: 0 0 0 1px var(--rule), 0 12px 32px rgb(0 0 0 / .35);
-  color-scheme: dark;
-}
-[data-theme="light"] {
-  --bg: #f4f6fb; --bg2: #eaeef7; --panel: #ffffff; --panel2: #f1f4fa;
-  --ink: #0b1224; --mute: #56627c; --rule: #d6dcea; --rule2: #b9c2d8;
-  --signal: #c26d00; --signalink: #fff;
-  --approve: #0b8a75; --approvebg: #dcf4ef;
-  --hold: #a35b00; --holdbg: #fff0d6;
-  --decline: #c2312f; --declinebg: #fde3e2;
-  --ack: #56627c; --ackbg: #e8ecf4;
-  --grid: rgb(11 18 36 / .05);
-  --shadow: 0 0 0 1px var(--rule), 0 10px 24px rgb(11 18 36 / .06);
+  --r: 4px; --shadow: 0 10px 30px rgb(20 22 28 / .08);
   color-scheme: light;
+}
+[data-theme="dark"] {
+  --bg: #111318; --bg2: #171a21; --panel: #1b1f27; --panel2: #222631;
+  --ink: #eef0f4; --ink2: #c4c9d3; --mute: #8d94a3; --rule: #2b303b; --rule2: #3a404d;
+  --accent: #ff5c84; --accent-h: #ff7a9a; --accentwash: #3a1622; --accentink: #14161c;
+  --approve: #4fd1b8; --approvebg: #10302b;
+  --hold: #f0ac4a; --holdbg: #3a2a12;
+  --decline: #ff5c84; --declinebg: #3a1622;
+  --ack: #8d94a3; --ackbg: #252a34;
+  --indigo: #9da0ff; --indigowash: #23244a;
+  --ribbon: #2b2616; --hard: #000;
+  --wash: radial-gradient(60% 70% at 15% 20%, #22264a 0%, transparent 60%), radial-gradient(50% 60% at 85% 30%, #3a1a26 0%, transparent 60%), radial-gradient(60% 60% at 50% 100%, #133026 0%, transparent 60%);
+  --shadow: 0 10px 30px rgb(0 0 0 / .35);
+  color-scheme: dark;
 }

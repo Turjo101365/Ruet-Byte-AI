@@ -30,7 +30,7 @@ export default function Inspector() {
       <section className="hero">
         <div className="wrap" style={{ gridTemplateColumns: '1fr', paddingBottom: 36 }}>
           <div>
-            <span className="eyebrow">GET /demo/sessions/:id</span>
+            <span className="label">GET /demo/sessions/:id</span>
             <h1>{t.inspectTitle}</h1>
             <p className="lead">{t.inspectSub}</p>
             <form className="row" style={{ maxWidth: 560, marginTop: 18 }} onSubmit={(e) => { e.preventDefault(); load(sid) }}>
