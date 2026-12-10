@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Routes, Route, NavLink, Link, useLocation } from 'react-router-dom'
-import { Menu, Moon, Sun, ArrowUp, ArrowUpRight, Pause, Play, Info, Copy, Check } from 'lucide-react'
+import { Menu, Moon, Sun, ArrowUp, ArrowUpRight, Pause, Play, Info } from 'lucide-react'
 import { LangCtx, STR } from './i18n.jsx'
-import Overview, { BackendStatus } from './pages/Overview.jsx'
-import { API } from './api.js'
-import { CityNight } from './illustrations.jsx'
+import Overview from './pages/Overview.jsx'
 import Replay from './pages/Replay.jsx'
 import Inspector from './pages/Inspector.jsx'
 
@@ -31,7 +29,6 @@ export default function App() {
   const [theme, setTheme] = useState(() => load('nw-theme', 'light'))
   const [still, setStill] = useState(() => load('nw-still', '0') === '1')
   const [open, setOpen] = useState(false)
-  const [copied, setCopied] = useState(false)
   const loc = useLocation()
   useEffect(() => {
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: 0.12 })
@@ -39,10 +36,6 @@ export default function App() {
     els.forEach((el) => io.observe(el))
     return () => io.disconnect()
   }, [loc.pathname])
-  const copyEp = () => {
-    const url = `${API.startsWith('http') ? API : location.origin + API}/decide`
-    navigator.clipboard?.writeText(url).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500) }).catch(() => {})
-  }
   const t = STR[lang]
 
   useEffect(() => { document.documentElement.dataset.theme = theme; save('nw-theme', theme) }, [theme])
@@ -90,7 +83,6 @@ export default function App() {
         </Routes>
       </main>
 
-      <CityNight />
       <footer className="ftr">
         <div className="wrap">
           <div className="ftr-top">
@@ -98,14 +90,6 @@ export default function App() {
               <span className="ftr-k">RUET CSE Fest 2K27 · AI Hackathon</span>
               <div className="row" style={{ gap: 18, alignItems: 'center', marginBottom: 14 }}><Logo size={64} /><p className="ftr-big" style={{ margin: 0 }}>Night <em>Watch</em></p></div>
               <p className="ftr-lead">{t.foot}</p>
-            </div>
-            <div className="ftr-ep">
-              <span className="ftr-k">{t.backend}</span>
-              <code>{API.startsWith('http') ? API : `${location.origin}${API}`}/decide</code>
-              <div className="row" style={{ justifyContent: 'space-between', marginTop: 12 }}>
-                <BackendStatus />
-                <button type="button" className="ftr-copy" onClick={copyEp}>{copied ? <Check size={13} /> : <Copy size={13} />} {copied ? 'Copied' : 'Copy'}</button>
-              </div>
             </div>
           </div>
           <div className="ftr-cols">
