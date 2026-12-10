@@ -50,7 +50,7 @@ export default function Replay() {
       <section className="hero">
         <div className="wrap" style={{ gridTemplateColumns: '1fr', paddingBottom: 36 }}>
           <div>
-            <span className="tag">Night {night.night} · {night.deliveries.length} {t.events}</span>
+            <span className="eyebrow">Night {night.night} · {night.deliveries.length} {t.events}</span>
             <h1>{t.replayTitle}</h1>
             <p className="lead">{t.replaySub}</p>
             <div className="cta" style={{ alignItems: 'center' }}>
@@ -64,18 +64,19 @@ export default function Replay() {
       <section className="sec">
         <div className="wrap" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.6fr) minmax(0,1fr)', gap: 20 }} id="replay-grid">
           <div className="card">
-            <div className="row" style={{ justifyContent: 'space-between' }}>
-              <h2 style={{ margin: 0 }}>{done.length ? `${okCount} / ${night.deliveries.length} ${t.matched}` : t.replayTitle}</h2>
-              {sid && <span className="chip mono">{t.fresh}: {sid}</span>}
+            <div className="card-h"><span>ledger</span>{sid && <span>{t.fresh}: {sid}</span>}</div>
+            <div className="row" style={{ alignItems: 'baseline', margin: '10px 0 4px' }}>
+              <span className="score" style={{ color: done.length && okCount === done.length ? 'var(--approve)' : 'var(--ink)' }}>{done.length ? `${okCount}/${night.deliveries.length}` : `0/${night.deliveries.length}`}</span>
+              <span className="muted mono">{t.matched}</span>
             </div>
-            {err && <p className="note" style={{ color: 'var(--bad)' }}><XCircle size={16} /> {err}</p>}
+            {err && <p className="note" style={{ color: 'var(--decline)' }}><XCircle size={16} /> {err}</p>}
             {!done.length && !busy && <p className="muted" style={{ marginTop: 14 }}>{t.replaySub}</p>}
             <ol className="tl" aria-live="polite">
               {ordered.map(([j, g]) => {
                 const d = night.deliveries[j]
                 const ds = diff(d, g)
                 return (
-                  <li key={j}>
+                  <li key={j} className={`d-${g.body?.error || !g.body ? 'err' : g.body.decision}`}>
                     <span className="seq">seq {d.event.seq}</span>
                     <div>
                       <div className="row" style={{ gap: 8 }}>
@@ -88,7 +89,7 @@ export default function Replay() {
                         <div className="chips" style={{ marginTop: 6 }}>
                           {(g.body.reason_codes || []).map((r) => <span key={r} className="chip mono">{r}</span>)}
                           {(g.body.matched_rules || []).map((r) => <span key={r} className="chip mono">⚑ {r}</span>)}
-                          {'balance_after' in g.body && <span className="chip mono">৳ {g.body.balance_after?.toLocaleString()}</span>}
+                          {'balance_after' in g.body && <span className="chip line">৳ {g.body.balance_after?.toLocaleString()}</span>}
                         </div>
                       )}
                       {g.body?.facts && Object.keys(g.body.facts).length > 0 && (
@@ -111,10 +112,10 @@ export default function Replay() {
           <div style={{ display: 'grid', gap: 20, alignContent: 'start' }}>
             {snap && (
               <div className="card">
-                <h3>{t.bal}</h3>
+                <div className="card-h"><span>{t.bal}</span></div>
                 {Object.entries(snap.balances).map(([acc, bal]) => (
                   <div key={acc} style={{ margin: '10px 0' }}>
-                    <div className="row" style={{ justifyContent: 'space-between' }}><span className="mono">{acc}</span><b>৳ {bal.toLocaleString()}</b></div>
+                    <div className="row" style={{ justifyContent: 'space-between' }}><span className="mono">{acc}</span><b className="mono">৳ {bal.toLocaleString()}</b></div>
                     <div className="bar"><i style={{ width: `${(bal / maxBal) * 100}%` }} /></div>
                   </div>
                 ))}
@@ -131,13 +132,13 @@ export default function Replay() {
               </div>
             )}
             <div className="card">
-              <h3>{t.rules}</h3>
+              <div className="card-h"><span>{t.rules}</span></div>
               {rulesets.map(({ seq, rs }) => (
                 <div key={seq} style={{ marginTop: 12 }}>
-                  <div className="row" style={{ gap: 6 }}><span className="chip mono">seq {seq}</span><span className="chip mono">{rs.version}</span><span className="chip mono">default {rs.default.decision}</span></div>
+                  <div className="row" style={{ gap: 6 }}><span className="chip line">seq {seq}</span><span className="chip line">{rs.version}</span><span className="chip line">default {rs.default.decision}</span></div>
                   {rs.rules.map((r) => (
                     <div key={r.id} style={{ marginTop: 8 }}>
-                      <span className="chip mono">{r.id} · p{r.priority}{r.enabled ? '' : ' · off'}</span>
+                      <span className="chip line">{r.id} · p{r.priority}{r.enabled ? '' : ' · off'}</span>
                       <pre className="rule">{r.text}</pre>
                     </div>
                   ))}
