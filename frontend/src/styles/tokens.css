@@ -1,0 +1,22 @@
+:root {
+  --paper: #f6f9f5; --panel: #fff; --soft: #eaf1e8; --warm: #fbf3df;
+  --ink: #10241a; --mute: #52655a; --rule: #d0dccf;
+  --leaf: #2a7540; --accent: #a55c00; --bad: #a9361f; --badbg: #f9e3dd; --okbg: #dcefdd;
+  --hold: #8a5a00; --holdbg: #fbefd3; --ack: #52655a; --ackbg: #eaf1e8;
+  --btn: #10241a; --btntx: #f6f9f5; --glow: #b9e2bd;
+  --dawn: radial-gradient(90% 100% at 50% 60%, #d6eadb, #e8ebdb 48%, #f3eadc);
+  --sans: "Geist Variable", "Noto Sans Bengali Variable", system-ui, sans-serif;
+  --mono: "Geist Mono Variable", "Noto Sans Bengali Variable", ui-monospace, monospace;
+  --r: 16px; --shadow: 0 1px 2px rgb(16 36 26 / .06), 0 8px 24px rgb(16 36 26 / .06);
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --paper: #0e1913; --panel: #15241b; --soft: #122019; --warm: #2a2413;
+  --ink: #e8f1e9; --mute: #a3b6a8; --rule: #2f4437;
+  --leaf: #7fcb8f; --accent: #efb34f; --bad: #f39a83; --badbg: #40231b; --okbg: #1d3a26;
+  --hold: #efb34f; --holdbg: #3a2f14; --ack: #a3b6a8; --ackbg: #1b2c22;
+  --btn: #e8f1e9; --btntx: #10241a; --glow: #1d4a2c;
+  --dawn: radial-gradient(90% 100% at 50% 70%, #17402f, #10281f 50%, #0c1812);
+  --shadow: 0 1px 2px rgb(0 0 0 / .3), 0 8px 24px rgb(0 0 0 / .25);
+  color-scheme: dark;
+}
