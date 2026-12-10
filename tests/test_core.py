@@ -255,8 +255,7 @@ async def test_422_stored(c, monkeypatch):
     await n.start()
     e = n.ev("RULES_UPDATE", 1, rules={"version": "x", "default": {"decision": "APPROVE", "reason": "NONE"},
                                       "rules": [{"id": "Z", "priority": 1, "enabled": True, "text": "never-seen-text " + n.sid}]})
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.setattr(__import__("app.llm").llm, "voters", lambda n: [])  # no provider available
     assert await n.post(e) == (422, {"error": "COMPILATION_FAILED"})
     assert await n.post(e) == (422, {"error": "COMPILATION_FAILED"})
 

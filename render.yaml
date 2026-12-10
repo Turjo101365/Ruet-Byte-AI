@@ -39,6 +39,10 @@ services:
         sync: false
       - key: NVIDIA_MODELS
         sync: false
+      - key: XPL_API_KEY
+        sync: false
+      - key: XPL_MODELS
+        sync: false
       - key: LLM_TIMEOUT_S
         sync: false
       - key: LLM_MAX_CONCURRENCY
