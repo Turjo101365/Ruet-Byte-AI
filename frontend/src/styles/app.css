@@ -246,11 +246,13 @@ html:not(.still) .reveal:not(.in) { opacity: 0; transform: translateY(22px); }
 /* Living background, sliding nav pill, Watchman guide. Transform/opacity only; frozen by reduced motion and "still". */
 .aurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .blob { position: absolute; width: 46vmax; aspect-ratio: 1; border-radius: 50%; filter: blur(56px); opacity: .4; }
-.b1 { background: var(--accent); top: -10vmax; left: -14vmax; animation: drift1 38s ease-in-out infinite alternate; }
-.b2 { background: var(--indigo); top: 34vh; right: -12vmax; animation: drift2 46s ease-in-out infinite alternate; }
-.b3 { background: var(--bar-sky); bottom: -14vmax; left: 18vw; opacity: .34; animation: drift1 52s ease-in-out infinite alternate-reverse; }
-@keyframes drift1 { to { transform: translate(14vw, 10vh) scale(1.1); } }
-@keyframes drift2 { to { transform: translate(-12vw, -8vh) scale(.92); } }
+.b1 { background: var(--accent); top: -10vmax; left: -14vmax; animation: drift1 16s ease-in-out infinite alternate, breathe 7s ease-in-out infinite alternate; }
+.b2 { background: var(--indigo); top: 34vh; right: -12vmax; animation: drift2 20s ease-in-out infinite alternate, breathe 9s ease-in-out infinite alternate-reverse; }
+.b3 { background: var(--bar-sky); bottom: -14vmax; left: 18vw; opacity: .34; animation: drift3 24s ease-in-out infinite alternate, breathe 11s ease-in-out infinite alternate; }
+@keyframes drift1 { 33% { transform: translate(26vw, 14vh) scale(1.18); } 66% { transform: translate(8vw, 32vh) scale(.9); } 100% { transform: translate(34vw, 4vh) scale(1.08); } }
+@keyframes drift2 { 33% { transform: translate(-28vw, -12vh) scale(.86); } 66% { transform: translate(-10vw, 18vh) scale(1.15); } 100% { transform: translate(-34vw, 6vh) scale(1); } }
+@keyframes drift3 { 50% { transform: translate(24vw, -26vh) scale(1.2); } 100% { transform: translate(-16vw, -10vh) scale(.95); } }
+@keyframes breathe { from { opacity: .26; } to { opacity: .52; } }
 @media (min-width: 861px) { .nav { position: relative; } } /* mobile keeps its absolute dropdown */
 .nav a { position: relative; z-index: 1; }
 .nav-pill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--accentwash); transition: transform .3s cubic-bezier(.2,.8,.2,1); }

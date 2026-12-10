@@ -58,7 +58,7 @@ export default function Why({ night, delivery, got, onClose }) {
         {b.facts && Object.keys(b.facts).length > 0 && <><h4>Facts</h4>
           <table className="why-t"><tbody>{Object.entries(b.facts).map(([k, v]) => (
             <tr key={k}><td>{LABEL[k] || k}</td><td className="mono">{v === null ? 'missing' : JSON.stringify(v)}</td></tr>))}</tbody></table></>}
-        <p className="muted" style={{ marginTop: 16, fontSize: '.8rem' }}>Deterministic explanation — AI only translated the rule text once; it never decides events.</p>
+        <p className="muted" style={{ marginTop: 16, fontSize: '.8rem' }}>This explanation comes from code. AI translated the rule text once and never decides events.</p>
       </aside>
     </div>
   )
