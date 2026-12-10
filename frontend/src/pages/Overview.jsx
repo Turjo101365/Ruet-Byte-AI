@@ -165,7 +165,7 @@ export default function Overview() {
       <section className="sec">
         <div className="wrap">
           <p className="quote" style={{ textAlign: 'left', maxWidth: 680, margin: 0 }}>{t.q2}</p>
-          <p className="muted" style={{ fontSize: '.85rem', margin: '10px 0 30px' }}>— {t.q2c}</p>
+          <p className="muted" style={{ fontSize: '.85rem', margin: '10px 0 30px' }}>{t.q2c}</p>
           <div className="grid3">
             {[[t.p1t, t.p1d, ShieldCheck], [t.p2t, t.p2d, Lock], [t.p3t, t.p3d, Languages]].map(([h, d, Ico], i) => (
               <div className="card reveal" key={h} style={{ transitionDelay: `${i * 0.1}s` }}><div className="row" style={{ justifyContent: 'space-between' }}><span className="ico"><Ico size={20} /></span><span className="n">0{i + 1}</span></div><h3 style={{ margin: '8px 0 6px' }}>{h}</h3><p className="muted" style={{ margin: 0, fontSize: '.9rem' }}>{d}</p></div>
