@@ -1,0 +1,56 @@
+import { createContext, useContext } from 'react'
+
+// UI strings only. Event data, rule texts and codes are never translated.
+export const STR = {
+  en: {
+    brandSub: 'Fraud rule engine', overview: 'Overview', replay: 'Live replay', inspect: 'Inspector',
+    banner: 'Demo dashboard.', bannerSub: 'It calls the real backend with its own test session. The grader only uses /decide.',
+    skip: 'Skip to content', stillOn: 'Stop animations', stillOff: 'Play animations', top: 'Back to top',
+    heroTag: 'RUET CSE Fest 2K27 · Byte City', heroA: 'Every event in order.', heroB: 'Every Taka', heroC: 'accounted for.',
+    heroLead: 'Night Watch reads the bank’s fraud rules as spoken English, puts a messy stream of events back in order, and answers each one with the exact decision, in under 8 seconds.',
+    runReplay: 'Run Night 0 live', howWorks: 'How it works',
+    backend: 'Backend', up: 'online', down: 'unreachable', checking: 'checking…',
+    pipeTitle: 'One event, four stages.', pipeSub: 'Every POST /decide goes through the same path.',
+    s1: 'Validate', s1d: 'Six 400 codes. An invalid event changes nothing and does not take its turn.',
+    s2: 'Sequence', s2d: 'Strict seq order per night. Out-of-order events wait; a missing one is given up after 1.5 s; duplicates get the first answer.',
+    s3: 'Rules', s3d: 'English rule texts are compiled to exact rules by an LLM (3 votes, validated, cached), then evaluated with 49 features and 8 built-in facts.',
+    s4: 'Money', s4d: 'Funds, holds, hourly hold capacity, freezes and analyst verdicts. One lock per night, so no overspend.',
+    limitsTitle: 'What it does not do.', l1: 'No fraud checks of its own: it applies the desk’s rules exactly, even when they look wrong.',
+    l2: 'No database: each night lives in memory, so a restart loses running nights.', l3: 'No memos or event data are sent to the LLM. Only rule texts.',
+    replayTitle: 'Live replay', replaySub: 'Sends the practice night to the real backend, with a fresh session, and checks every graded field against the expected answer.',
+    run: 'Run replay', running: 'Running…', events: 'events', matched: 'match', fresh: 'Session',
+    rules: 'Rulesets in this night', exp: 'expected', got: 'got', bal: 'Balances after the night', holds: 'Open holds', frozen: 'Frozen', none: 'None',
+    oooTag: 'out of order', inspectTitle: 'Night inspector', inspectSub: 'Look up any session the backend is holding: balances, holds, freezes and the decision history.',
+    sid: 'Session id', load: 'Load', notFound: 'No session with this id on the backend.', history: 'History',
+    seq: 'Seq', type: 'Type', decision: 'Decision', balance: 'Balance after', ctaTitle: 'Watch a night replay, live.',
+    explore: 'Explore', built: 'Built with', team: 'Team Last Call', foot: 'Night Watch, a real-time fraud rule engine for Byte City Bank. All data is synthetic.',
+    error: 'Could not reach the backend.',
+  },
+  bn: {
+    brandSub: 'ফ্রড রুল ইঞ্জিন', overview: 'পরিচিতি', replay: 'লাইভ রিপ্লে', inspect: 'ইন্সপেক্টর',
+    banner: 'ডেমো ড্যাশবোর্ড।', bannerSub: 'এটি নিজের টেস্ট সেশন দিয়ে আসল ব্যাকএন্ড কল করে। গ্রেডার শুধু /decide ব্যবহার করে।',
+    skip: 'মূল অংশে যান', stillOn: 'অ্যানিমেশন বন্ধ', stillOff: 'অ্যানিমেশন চালু', top: 'উপরে যান',
+    heroTag: 'RUET CSE Fest 2K27 · Byte City', heroA: 'প্রতিটি ইভেন্ট ক্রমে।', heroB: 'প্রতিটি টাকার', heroC: 'হিসাব ঠিক।',
+    heroLead: 'Night Watch ব্যাংকের ফ্রড রুল ইংরেজিতে পড়ে, এলোমেলো ইভেন্ট ক্রমে সাজায়, আর ৮ সেকেন্ডের মধ্যে প্রতিটির সঠিক সিদ্ধান্ত দেয়।',
+    runReplay: 'Night 0 লাইভ চালান', howWorks: 'কীভাবে কাজ করে',
+    backend: 'ব্যাকএন্ড', up: 'চালু', down: 'পাওয়া যাচ্ছে না', checking: 'যাচাই হচ্ছে…',
+    pipeTitle: 'একটি ইভেন্ট, চারটি ধাপ।', pipeSub: 'প্রতিটি POST /decide একই পথে যায়।',
+    s1: 'যাচাই', s1d: 'ছয়টি 400 কোড। ভুল ইভেন্ট কিছু বদলায় না, তার পালাও নেয় না।',
+    s2: 'ক্রম', s2d: 'প্রতি রাতে seq ক্রমে প্রক্রিয়া। আগে আসা ইভেন্ট অপেক্ষা করে; হারানো ইভেন্ট ১.৫ সেকেন্ড পর বাদ; ডুপ্লিকেট পায় প্রথম উত্তর।',
+    s3: 'রুল', s3d: 'ইংরেজি রুল LLM দিয়ে নির্ভুল রুলে রূপান্তর (৩ ভোট, যাচাই, ক্যাশ), তারপর ৪৯টি ফিচার ও ৮টি বিল্ট-ইন ফ্যাক্ট দিয়ে মূল্যায়ন।',
+    s4: 'টাকা', s4d: 'ব্যালেন্স, হোল্ড, ঘণ্টাপ্রতি হোল্ড সীমা, ফ্রিজ ও অ্যানালিস্ট ভারডিক্ট। প্রতি রাতে একটি লক, তাই বাড়তি খরচ নেই।',
+    limitsTitle: 'যা এটি করে না।', l1: 'নিজের কোনো ফ্রড চেক নেই: ডেস্কের রুল হুবহু প্রয়োগ করে।',
+    l2: 'ডাটাবেস নেই: প্রতিটি রাত মেমরিতে থাকে, রিস্টার্টে চলমান রাত হারায়।', l3: 'মেমো বা ইভেন্ট ডেটা LLM-এ যায় না। শুধু রুলের লেখা।',
+    replayTitle: 'লাইভ রিপ্লে', replaySub: 'প্র্যাকটিস রাতটি নতুন সেশনে আসল ব্যাকএন্ডে পাঠায়, আর প্রতিটি গ্রেডেড ফিল্ড প্রত্যাশিত উত্তরের সাথে মেলায়।',
+    run: 'রিপ্লে চালান', running: 'চলছে…', events: 'ইভেন্ট', matched: 'মিলেছে', fresh: 'সেশন',
+    rules: 'এই রাতের রুলসেট', exp: 'প্রত্যাশিত', got: 'পেয়েছি', bal: 'রাত শেষে ব্যালেন্স', holds: 'খোলা হোল্ড', frozen: 'ফ্রিজ', none: 'নেই',
+    oooTag: 'এলোমেলো ক্রম', inspectTitle: 'রাত ইন্সপেক্টর', inspectSub: 'ব্যাকএন্ডে থাকা যেকোনো সেশন দেখুন: ব্যালেন্স, হোল্ড, ফ্রিজ ও সিদ্ধান্তের ইতিহাস।',
+    sid: 'সেশন আইডি', load: 'দেখুন', notFound: 'এই আইডির কোনো সেশন ব্যাকএন্ডে নেই।', history: 'ইতিহাস',
+    seq: 'Seq', type: 'ধরন', decision: 'সিদ্ধান্ত', balance: 'পরের ব্যালেন্স', ctaTitle: 'একটি রাত লাইভ রিপ্লে দেখুন।',
+    explore: 'দেখুন', built: 'যা দিয়ে তৈরি', team: 'Team Last Call', foot: 'Night Watch, Byte City Bank-এর রিয়েল-টাইম ফ্রড রুল ইঞ্জিন। সব ডেটা কৃত্রিম।',
+    error: 'ব্যাকএন্ডে পৌঁছানো যায়নি।',
+  },
+}
+
+export const LangCtx = createContext({ lang: 'en', t: STR.en })
+export const useT = () => useContext(LangCtx).t
