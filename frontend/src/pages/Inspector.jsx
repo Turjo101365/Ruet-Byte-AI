@@ -30,6 +30,7 @@ export default function Inspector() {
       <section className="hero">
         <div className="wrap" style={{ gridTemplateColumns: '1fr', paddingBottom: 36 }}>
           <div>
+            <span className="eyebrow">GET /demo/sessions/:id</span>
             <h1>{t.inspectTitle}</h1>
             <p className="lead">{t.inspectSub}</p>
             <form className="row" style={{ maxWidth: 560, marginTop: 18 }} onSubmit={(e) => { e.preventDefault(); load(sid) }}>
@@ -44,17 +45,17 @@ export default function Inspector() {
       {snap && (
         <section className="sec">
           <div className="wrap grid3">
-            <div className="card"><h3>{t.bal}</h3>
-              <ul className="steps" style={{ borderTop: 0 }}>{Object.entries(snap.balances).map(([a, b]) => <li key={a} style={{ gridTemplateColumns: '1fr auto' }}><span className="mono">{a}</span><b>৳ {b.toLocaleString()}</b></li>)}</ul>
+            <div className="card"><div className="card-h"><span>{t.bal}</span></div>
+              <ul className="tl">{Object.entries(snap.balances).map(([a, b]) => <li key={a} style={{ gridTemplateColumns: '1fr auto', borderLeft: 0, paddingLeft: 0 }}><span className="mono">{a}</span><b>৳ {b.toLocaleString()}</b></li>)}</ul>
             </div>
-            <div className="card"><h3>{t.holds}</h3>
-              {snap.open_holds.length ? <ul className="steps" style={{ borderTop: 0 }}>{snap.open_holds.map((h) => <li key={h.seq} style={{ gridTemplateColumns: '1fr auto' }}><span className="mono">seq {h.seq} · {h.account_id}</span><b>৳ {h.amount.toLocaleString()}</b></li>)}</ul> : <p className="muted">{t.none}</p>}
+            <div className="card"><div className="card-h"><span>{t.holds}</span></div>
+              {snap.open_holds.length ? <ul className="tl">{snap.open_holds.map((h) => <li key={h.seq} style={{ gridTemplateColumns: '1fr auto', borderLeft: 0, paddingLeft: 0 }}><span className="mono">seq {h.seq} · {h.account_id}</span><b>৳ {h.amount.toLocaleString()}</b></li>)}</ul> : <p className="muted">{t.none}</p>}
             </div>
-            <div className="card"><h3>{t.frozen}</h3><p className="muted">{snap.frozen.length ? snap.frozen.join(', ') : t.none}</p></div>
+            <div className="card"><div className="card-h"><span>{t.frozen}</span></div><p className="muted">{snap.frozen.length ? snap.frozen.join(', ') : t.none}</p></div>
           </div>
           <div className="wrap" style={{ marginTop: 20 }}>
             <div className="card">
-              <h3>{t.history}</h3>
+              <div className="card-h"><span>{t.history}</span></div>
               <div className="tablewrap">
                 <table>
                   <thead><tr><th>{t.seq}</th><th>{t.type}</th><th>{t.decision}</th><th>{t.balance}</th></tr></thead>
