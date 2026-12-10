@@ -59,7 +59,17 @@ export function Watchman() {
   const [input, setInput] = useState('')
   const [pos, setPos] = useState(() => { try { return JSON.parse(localStorage.getItem(SPOT)) || { r: 20, b: 20 } } catch { return { r: 20, b: 20 } } })
   const [look, setLook] = useState({ x: 0, y: 0 })
-  const face = useRef(null), panel = useRef(null), field = useRef(null)
+  const face = useRef(null), panel = useRef(null), field = useRef(null), drag = useRef(null)
+  const clamp = (r, b) => ({ r: Math.max(8, Math.min(window.innerWidth - 72, r)), b: Math.max(8, Math.min(window.innerHeight - 80, b)) })
+  // Drag with mouse, pen or touch; a move under 5 px still counts as a click.
+  const down = (e) => { drag.current = { x: e.clientX, y: e.clientY, r: pos.r, b: pos.b, moved: false }; e.currentTarget.setPointerCapture(e.pointerId) }
+  const move = (e) => {
+    const d = drag.current; if (!d) return
+    const dx = e.clientX - d.x, dy = e.clientY - d.y
+    if (!d.moved && Math.hypot(dx, dy) < 5) return
+    d.moved = true; setPos(clamp(d.r - dx, d.b - dy))
+  }
+  const up = () => { const d = drag.current; drag.current = null; return d?.moved }
   const nav = useNavigate()
 
   useEffect(() => {
@@ -86,7 +96,7 @@ export function Watchman() {
     const step = 16, k = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[e.key]
     if (!k) return
     e.preventDefault()
-    setPos((p) => ({ r: Math.max(8, Math.min(window.innerWidth - 72, p.r + k[0])), b: Math.max(8, Math.min(window.innerHeight - 72, p.b + k[1])) }))
+    setPos((p) => clamp(p.r + k[0], p.b + k[1]))
   }
   const panelKeys = (e) => {
     if (e.key === 'Escape') { setOpen(false); face.current?.focus(); return }
@@ -100,9 +110,14 @@ export function Watchman() {
   return (
     <>
       <button ref={face} className="watchman" style={{ right: pos.r, bottom: pos.b }} onKeyDown={faceKeys}
-        onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label="Watchman guide (arrow keys move it)">
-        <span className="eye"><span className="pupil" style={{ transform: `translate(${look.x}px, ${look.y}px)` }} /></span>
-        <span className="eye"><span className="pupil" style={{ transform: `translate(${look.x}px, ${look.y}px)` }} /></span>
+        onPointerDown={down} onPointerMove={move} onPointerUp={(e) => { if (up()) e.preventDefault(); else setOpen((o) => !o) }}
+        onClick={(e) => { if (e.detail === 0) setOpen((o) => !o) }}
+        aria-expanded={open} aria-label="Watchman guide (drag or use arrow keys to move it)">
+        <span className="cap"><span className="badge" /></span>
+        <span className="eyes">
+          <span className="eye"><span className="pupil" style={{ transform: `translate(${look.x}px, ${look.y}px)` }} /></span>
+          <span className="eye"><span className="pupil" style={{ transform: `translate(${look.x}px, ${look.y}px)` }} /></span>
+        </span>
       </button>
       {open && (
         <div ref={panel} className="wm-panel" role="dialog" aria-modal="true" aria-label="Watchman guide" onKeyDown={panelKeys}
