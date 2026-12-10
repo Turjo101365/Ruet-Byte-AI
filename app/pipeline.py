@@ -20,6 +20,27 @@ def ack():
     return 200, {"decision": "ACK", "reason_codes": ["NONE"], "matched_rules": [], "actions": []}
 
 
+def fallback(sess, ev) -> tuple[int, dict]:
+    """Safety net when processing failed or timed out: ACK, or APPROVE with the current balance."""
+    if not isinstance(ev, dict) or ev.get("type") not in IN_TYPES + OUT_TYPES:
+        return ack()
+    bal = sess.avail.get(ev.get("account_id")) if sess is not None else None
+    return 200, {"decision": "APPROVE", "reason_codes": ["NONE"], "matched_rules": [], "actions": [],
+                 "balance_after": bal, "explanation": "APPROVE (fallback)."}
+
+
+def _leaves(cond, out):
+    if isinstance(cond, dict):
+        for k in ("all", "any"):
+            for c in cond.get(k) or []:
+                _leaves(c, out)
+        if "not" in cond:
+            _leaves(cond["not"], out)
+        if "fact" in cond:
+            out.append(cond)
+    return out
+
+
 def hour_bucket(ts: str) -> str:
     d = parse_ts(ts)  # always +06:00 => Dhaka clock
     return d.strftime("%Y-%m-%dT%H")
@@ -158,10 +179,15 @@ def money_out(sess, ev):
         sess.holds[ev["seq"]] = {"account": acc, "amount": amt, "cp": internal_cp, "open": True}
 
     by = ", ".join(matched_ids) if matched_ids else f"default ({sess.default['decision']})"
-    fact_txt = ", ".join(f"{k}={_fmt(v)}" for k, v in facts.items())
-    expl = f"{decision} by {by} ({', '.join(reasons)}){cap_note}"
-    if fact_txt:
-        expl += f"; facts: {fact_txt}."
+    seen, parts = set(), []
+    for r in matched:
+        for lf in _leaves(r["when"], []):
+            v = getf(lf["fact"])
+            key = (lf["fact"], lf["op"], _fmt(lf["value"]))
+            if key not in seen:
+                seen.add(key)
+                parts.append(f"{lf['fact']}={_fmt(None if v is MISSING else v)} {lf['op']} {_fmt(lf['value'])}")
+    expl = f"{decision} by {by} ({', '.join(reasons)}){cap_note}" + (": " + ", ".join(parts) if parts else "")
     return 200, {
         "decision": decision, "reason_codes": reasons, "matched_rules": matched_ids,
         "actions": actions, "balance_after": sess.avail[acc], "facts": facts,

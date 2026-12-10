@@ -20,7 +20,9 @@ PROVIDERS = {
     "openrouter": ("OPENROUTER_API_KEY", "https://openrouter.ai/api/v1"),
     "deepseek": ("DEEPSEEK_API_KEY", "https://api.deepseek.com/v1"),
     "nvidia": ("NVIDIA_API_KEY", "https://integrate.api.nvidia.com/v1"),
+    "xpl": ("XPL_API_KEY", "https://api.experientiallabs.ai/v1"),
 }
+FREE_ONLY = {"xpl"}  # ":free" suffix: the gateway refuses (403/429) rather than ever charging
 ANTHROPIC_URL = "https://api.anthropic.com/v1"
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta"
 JSON_MODE = {"openai", "groq", "deepseek"}  # response_format json_object is supported
@@ -95,6 +97,8 @@ async def _call(p, model, system, user) -> str:
         r.raise_for_status()
         parts = r.json()["candidates"][0]["content"]["parts"]
         return "".join(x.get("text", "") for x in parts)
+    if p in FREE_ONLY and not model.endswith(":free"):
+        model += ":free"
     body = {"model": model, "temperature": 0, "max_tokens": MAX_TOKENS,
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
     if p in JSON_MODE:
