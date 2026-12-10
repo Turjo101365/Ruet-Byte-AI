@@ -50,6 +50,8 @@ export async function runNight(night, sid, send, onResult) {
   const home = d.find((x) => x.event?.type === 'SESSION_START')?.event.session_id
   for (const step of plan(night)) {
     const tasks = []
+    // A late copy waits before it is sent, so it lands after the gap timeout like in the real night.
+    if (d[step[0]].delay_ms) await sleep(d[step[0]].delay_ms)
     for (const j of step) {
       const raw = d[j].event
       // Map the night's own session to the fresh id; a deliberately foreign id (UNKNOWN_SESSION test) stays foreign.
