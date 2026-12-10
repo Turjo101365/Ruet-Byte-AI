@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Routes, Route, NavLink, Link } from 'react-router-dom'
-import { Menu, Moon, Sun, ArrowUp, Pause, Play, Info } from 'lucide-react'
+import { Menu, Moon, Sun, ArrowUp, ArrowUpRight, Pause, Play, Info, Copy, Check } from 'lucide-react'
 import { LangCtx, STR } from './i18n.jsx'
-import Overview from './pages/Overview.jsx'
+import Overview, { BackendStatus } from './pages/Overview.jsx'
+import { API } from './api.js'
 import Replay from './pages/Replay.jsx'
 import Inspector from './pages/Inspector.jsx'
 
@@ -25,6 +26,11 @@ export default function App() {
   const [theme, setTheme] = useState(() => load('nw-theme', 'light'))
   const [still, setStill] = useState(() => load('nw-still', '0') === '1')
   const [open, setOpen] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const copyEp = () => {
+    const url = `${API.startsWith('http') ? API : location.origin + API}/decide`
+    navigator.clipboard?.writeText(url).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500) }).catch(() => {})
+  }
   const t = STR[lang]
 
   useEffect(() => { document.documentElement.dataset.theme = theme; save('nw-theme', theme) }, [theme])
@@ -74,24 +80,38 @@ export default function App() {
 
       <footer className="ftr">
         <div className="wrap">
-          <div className="cols">
+          <div className="ftr-top">
             <div>
-              <div className="name">Night Watch</div>
-              <p className="mono muted" style={{ fontSize: '.68rem', letterSpacing: '.12em', textTransform: 'uppercase', margin: '4px 0 12px' }}>FastAPI · Python · React · Byte City Bank</p>
-              <p className="muted" style={{ fontSize: '.88rem', maxWidth: 400 }}>{t.foot}</p>
-              <p className="note" style={{ marginTop: 0 }}><Info size={14} style={{ flex: 'none', marginTop: 3 }} /> {t.banner} {t.bannerSub}</p>
+              <span className="ftr-k">RUET CSE Fest 2K27 · AI Hackathon</span>
+              <p className="ftr-big">Night <em>Watch</em></p>
+              <p className="ftr-lead">{t.foot}</p>
             </div>
-            <div>
-              <h3>{t.explore}</h3>
-              <ul>{links.map(([to, label]) => <li key={to}><Link to={to}>{label}</Link></li>)}</ul>
-            </div>
-            <div>
-              <h3>{t.built}</h3>
-              <ul><li>FastAPI · Python</li><li>React · Vite</li><li>Claude (rule compiler)</li><li>Render</li></ul>
+            <div className="ftr-ep">
+              <span className="ftr-k">{t.backend}</span>
+              <code>{API.startsWith('http') ? API : `${location.origin}${API}`}/decide</code>
+              <div className="row" style={{ justifyContent: 'space-between', marginTop: 12 }}>
+                <BackendStatus />
+                <button type="button" className="ftr-copy" onClick={copyEp}>{copied ? <Check size={13} /> : <Copy size={13} />} {copied ? 'Copied' : 'Copy'}</button>
+              </div>
             </div>
           </div>
-          <div className="bottom">
-            <span>© 2026 {t.team} · RUET CSE Fest 2K27</span>
+          <div className="ftr-cols">
+            <div>
+              <span className="ftr-k">{t.explore}</span>
+              <ul>{links.map(([to, label]) => <li key={to}><Link to={to}>{label} <ArrowUpRight size={13} /></Link></li>)}</ul>
+            </div>
+            <div>
+              <span className="ftr-k">{t.built}</span>
+              <ul><li>FastAPI · Python 3.12</li><li>React 18 · Vite</li><li>Claude (rule compiler)</li><li>Render · Singapore</li></ul>
+            </div>
+            <div>
+              <span className="ftr-k">Endpoints</span>
+              <ul className="mono"><li>POST /decide</li><li>GET /health</li><li>GET /demo/sessions/:id</li></ul>
+            </div>
+          </div>
+          <p className="ftr-note"><Info size={14} style={{ flex: 'none', marginTop: 2 }} /> {t.banner} {t.bannerSub}</p>
+          <div className="ftr-bottom">
+            <span>© 2026 {t.team}</span>
             <span className="row">
               <button onClick={() => setStill(!still)}>{still ? <Play size={12} /> : <Pause size={12} />} {still ? t.stillOff : t.stillOn}</button>
               <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}><ArrowUp size={12} /> {t.top}</button>
