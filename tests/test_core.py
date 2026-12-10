@@ -265,8 +265,11 @@ async def test_demo_endpoint(c):
     n = Night(c)
     await n.start()
     await n.post(n.transfer(1, 100))
-    r = await c.get(f"/demo/sessions/{n.sid}")
+    r = await c.get(f"/demo/sessions/{n.sid}", headers={"Origin": "https://demo.example"})
     assert r.status_code == 200 and r.headers["access-control-allow-origin"] == "*"
+    pre = await c.options("/decide", headers={"Origin": "https://demo.example", "Access-Control-Request-Method": "POST",
+                                             "Access-Control-Request-Headers": "content-type"})
+    assert pre.status_code == 200 and pre.headers["access-control-allow-origin"] == "*"
     d = r.json()
     assert d["balances"]["A-1"] == 99900 and d["history"][-1]["decision"] == "APPROVE"
     assert (await c.get("/demo/sessions/nope")).status_code == 404
