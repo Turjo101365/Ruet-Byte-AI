@@ -39,6 +39,7 @@ export default function App() {
       <header className="hdr">
         <div className="wrap">
           <Link to="/" className="brand" aria-label="Night Watch">
+            <img src="/brand/night-watch-icon.svg" alt="" width="40" height="40" />
             <b>Night Watch</b><small>{t.brandSub}</small>
           </Link>
           <nav className={`nav ${open ? 'open' : ''}`} aria-label="Main">
