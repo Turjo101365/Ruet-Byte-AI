@@ -19,7 +19,7 @@ export default function Replay() {
   const t = useT()
   const [list, setList] = useState([{ file: 'night0.json', label: 'Night 0 (official)', verified: true }])
   const [pick, setPick] = useState('night0.json')
-  const [night, setNight] = useState({ ...night0, verified: true })
+  const [night, setNight] = useState({ ...night0, verified: true, title: 'Account takeover' })
   const [mode, setMode] = useState('live')
   const [wait, setWait] = useState(0)
   const [rows, setRows] = useState({})
@@ -35,7 +35,7 @@ export default function Replay() {
   useEffect(() => { fetch('/nights/index.json').then((r) => r.ok && r.json()).then((l) => l && setList(l)).catch(() => {}) }, [])
   useEffect(() => {
     setRows({}); setSnap(null); setSid(null)
-    if (pick === 'night0.json') { setNight({ ...night0, verified: true }); return }
+    if (pick === 'night0.json') { setNight({ ...night0, verified: true, title: 'Account takeover' }); return }
     fetch(`/nights/${pick}`).then((r) => r.json()).then(setNight).catch(() => setErr(t.error))
   }, [pick])
   // One live run per minute, so a demo cannot flood the shared backend.
@@ -44,11 +44,19 @@ export default function Replay() {
     tick(); const id = setInterval(tick, 1000); return () => clearInterval(id)
   }, [])
 
-  function recorded() {
-    setSid(null); setSnap(null); setErr(null)
-    const out = {}; let at = 0
-    for (const step of plan(night)) for (const j of step) out[j] = { status: night.deliveries[j].status, body: night.deliveries[j].body, ooo: step.length > 1, at: at++, rec: true }
-    setRows(out)
+  // Recorded: the file's own answers, revealed with a short stagger (and the late-copy pause, shortened). No network.
+  async function recorded() {
+    setSid(null); setSnap(null); setErr(null); setRows({}); setBusy(true)
+    let at = 0
+    for (const step of plan(night)) {
+      const d0 = night.deliveries[step[0]]
+      await new Promise((r) => setTimeout(r, d0.delay_ms ? 900 : 160))
+      for (const j of step) {
+        const k = at++
+        setRows((r) => ({ ...r, [j]: { status: night.deliveries[j].status, body: night.deliveries[j].body, ooo: step.length > 1, at: k, rec: true } }))
+      }
+    }
+    setBusy(false)
   }
 
   async function run() {
@@ -79,7 +87,7 @@ export default function Replay() {
           <div>
             <span className="label">Night {night.night} · {night.deliveries.length} {t.events}</span>
             <h1>{t.replayTitle}</h1>
-            <p className="lead">{t.replaySub}</p>
+            <p className="lead">{night.title ? <><b>{night.title}.</b> {night.description}</> : t.replaySub}</p>
             <div className="cta" style={{ alignItems: 'center' }}>
               <label className="muted">Scenario{' '}
                 <select value={pick} onChange={(e) => setPick(e.target.value)} disabled={busy}>
@@ -107,6 +115,7 @@ export default function Replay() {
               <span className="muted mono">{t.matched}</span>
             </div>
             {err && <p className="note" style={{ color: 'var(--decline)' }}><XCircle size={16} /> {err}</p>}
+            {busy && mode === 'live' && !done.length && <p className="muted" style={{ marginTop: 14 }}>Waking the server… (up to ~50 s on the free tier)</p>}
             {!done.length && !busy && <p className="muted" style={{ marginTop: 14 }}>{t.replaySub}</p>}
             <ol className="tl" aria-live="polite">
               {ordered.map(([j, g]) => {

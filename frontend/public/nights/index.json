@@ -1,7 +1,7 @@
 [
  {
   "file": "night0.json",
-  "label": "Night 0 (official)",
+  "label": "Account takeover",
   "verified": true,
   "events": 7
  },
@@ -10,5 +10,11 @@
   "label": "Custom night 1",
   "verified": true,
   "events": 23
+ },
+ {
+  "file": "messy-delivery.json",
+  "label": "Messy delivery",
+  "verified": false,
+  "events": 10
  }
 ]

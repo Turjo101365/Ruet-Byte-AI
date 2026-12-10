@@ -263,5 +263,7 @@
    }
   }
  ],
- "verified": true
+ "verified": true,
+ "title": "Account takeover",
+ "description": "The official practice night: logins, a SIM swap out of order, a rules update, then a transfer the rules hold."
 }
