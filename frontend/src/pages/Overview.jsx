@@ -123,7 +123,7 @@ export default function Overview() {
         </div>
       </section>
 
-      <div style={{ overflow: 'hidden', paddingTop: 22 }}>
+      <div style={{ overflow: 'hidden' }}>
         <div className="ribbon" aria-hidden="true">
           <div className="track">{[...RIBBON, ...RIBBON].map(([a, b], i) => <span key={i}><b>{a}</b>{b}</span>)}</div>
         </div>
