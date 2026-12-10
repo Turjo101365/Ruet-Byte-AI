@@ -130,6 +130,22 @@ export default function Overview() {
         <div className="facts wrap"><span>FastAPI · single worker</span><span>in-memory, one session per night</span><span>EN / বাং</span></div>
       </div>
 
+
+      <section className="sec">
+        <div className="wrap">
+          <span className="label reveal">{t.galLabel}</span>
+          <h2 className="reveal" style={{ maxWidth: 640 }}>{t.galTitle}</h2>
+          <div className="gallery">
+            {[['skyline-neon', t.gal1], ['dhaka-street', t.gal2], ['dhaka-highway', t.gal3]].map(([f, cap], i) => (
+              <figure key={f} className={`ph reveal${i === 0 ? ' wide' : ''}`} style={{ transitionDelay: `${i * 0.08}s` }}>
+                <img src={`/photos/${f}.jpg`} alt={cap} loading="lazy" decoding="async" />
+                <figcaption>{cap}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section className="sec" id="work">
         <div className="wrap">
           <span className="label">{t.workLabel}</span>
@@ -157,8 +173,8 @@ export default function Overview() {
         </div>
       </section>
 
-      <section className="sec alt">
-        <div className="wrap"><p className="quote">{t.quote}</p><p className="cite">{t.quoteCite}</p></div>
+      <section className="photo-band" style={{ backgroundImage: 'url(/photos/server-racks.jpg)' }}>
+        <div className="wrap reveal"><p className="quote">{t.quote}</p><p className="cite">{t.quoteCite}</p></div>
       </section>
 
       <section className="sec">
@@ -209,6 +225,10 @@ export default function Overview() {
             <span className="label">{t.resLabel}</span>
             <h2>{t.resTitle}</h2>
             <p className="muted">{t.limitsTitle} {t.l1}</p>
+            <figure className="ph reveal" style={{ marginTop: 24 }}>
+              <img src="/photos/contactless.jpg" alt={t.galPay} loading="lazy" decoding="async" />
+              <figcaption>{t.galPay}</figcaption>
+            </figure>
           </div>
           <ul className="results reveal">
             {SCORING.map(([d, m]) => <li key={d}><b>{d}</b><span className="mono">{m} marks</span></li>)}
