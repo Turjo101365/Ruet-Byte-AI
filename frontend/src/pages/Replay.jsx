@@ -6,6 +6,7 @@ import { decide, session } from '../api.js'
 import { runNight, diff, plan } from '../replay.js'
 import night0 from '../data/night0.json'
 import { BackendStatus } from './Overview.jsx'
+import Why from './Why.jsx'
 
 const rid = () => Math.random().toString(16).slice(2, 10)
 
@@ -27,6 +28,7 @@ export default function Replay() {
   const [sid, setSid] = useState(null)
   const [snap, setSnap] = useState(null)
   const [err, setErr] = useState(null)
+  const [why, setWhy] = useState(null)
 
   const rulesets = useMemo(() => night.deliveries
     .filter((d) => d.event.type === 'SESSION_START' || d.event.type === 'RULES_UPDATE')
@@ -130,6 +132,7 @@ export default function Replay() {
                         <Decision body={g.body} status={g.status} />
                         {g.ooo && <span className="chip"><Shuffle size={12} /> {t.oooTag}</span>}
                         {g.body?.actions?.length > 0 && <span className="chip DECLINE"><Snowflake size={12} /> FREEZE</span>}
+                        {g.body?.decision && g.body.decision !== 'ACK' && <button className="btn ghost" style={{ padding: '2px 10px' }} onClick={() => setWhy(j)}>Why?</button>}
                       </div>
                       {g.body?.decision && g.body.decision !== 'ACK' && (
                         <div className="chips" style={{ marginTop: 6 }}>
@@ -195,6 +198,7 @@ export default function Replay() {
           </div>
         </div>
       </section>
+      {why !== null && rows[why] && <Why night={night} delivery={night.deliveries[why]} got={rows[why]} onClose={() => setWhy(null)} />}
       <style>{`@media (max-width: 900px) { #replay-grid { grid-template-columns: 1fr !important; } }`}</style>
     </>
   )
