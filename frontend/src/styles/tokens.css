@@ -10,6 +10,8 @@
   --indigo: #3538b8; --indigowash: #eeefff;
   --bar-coral: #ff7a6b; --bar-sky: #5aa9f0; --bar-green: #4ccc6e; --bar-yellow: #f7cf3c;
   --ribbon: #fbf0d6; --hard: #14161c;
+  /* live gradient: accentwash floor, coral and crimson tints, paper highlights */
+  --gl-bg: #f6e4e8; --gl-a: #f3bfcc; --gl-b: #ff8a7d; --gl-c: #ffd0c6; --gl-d: #ffffff;
   --wash: radial-gradient(60% 70% at 15% 20%, #e3e6ff 0%, transparent 60%), radial-gradient(50% 60% at 85% 30%, #fde4ea 0%, transparent 60%), radial-gradient(60% 60% at 50% 100%, #dff5ea 0%, transparent 60%);
   --serif: "Fraunces Variable", "Noto Sans Bengali Variable", Georgia, serif;
   --sans: "Inter Variable", "Noto Sans Bengali Variable", system-ui, sans-serif;
@@ -27,6 +29,7 @@
   --ack: #8d94a3; --ackbg: #252a34;
   --indigo: #9da0ff; --indigowash: #23244a;
   --ribbon: #2b2616; --hard: #000;
+  --gl-bg: #1c0b12; --gl-a: #4a0d22; --gl-b: #a5123a; --gl-c: #ff5c84; --gl-d: #ffb3c4;
   --wash: radial-gradient(60% 70% at 15% 20%, #22264a 0%, transparent 60%), radial-gradient(50% 60% at 85% 30%, #3a1a26 0%, transparent 60%), radial-gradient(60% 60% at 50% 100%, #133026 0%, transparent 60%);
   --shadow: 0 10px 30px rgb(0 0 0 / .35);
   color-scheme: dark;

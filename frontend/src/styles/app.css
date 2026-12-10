@@ -57,7 +57,7 @@ code, .mono { font-family: var(--mono); font-size: .85em; }
 .cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; align-items: center; }
 
 /* hero */
-.hero { position: relative; overflow: hidden; background: var(--wash); border-bottom: 1px solid var(--rule); }
+.hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--rule); }
 .hero .wrap { padding-top: 64px; padding-bottom: 72px; display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; position: relative; z-index: 1; }
 @media (max-width: 900px) { .hero .wrap { grid-template-columns: 1fr; padding-top: 36px; padding-bottom: 48px; } }
 .pill { display: inline-flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--rule); border-radius: 99px; padding: 3px 12px 3px 4px; font-size: .78rem; text-decoration: none; margin-bottom: 20px; }
@@ -244,6 +244,8 @@ html:not(.still) .reveal:not(.in) { opacity: 0; transform: translateY(22px); }
 .ftr-credits { display: block; line-height: 1.7; }
 
 /* Living background, sliding nav pill, Watchman guide. Transform/opacity only; frozen by reduced motion and "still". */
+html.no-gl .hero { background: var(--wash); }
+.live-gl { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; display: block; pointer-events: none; }
 .aurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .blob { position: absolute; width: 46vmax; aspect-ratio: 1; border-radius: 50%; filter: blur(56px); opacity: .4; }
 .b1 { background: var(--accent); top: -10vmax; left: -14vmax; animation: drift1 16s ease-in-out infinite alternate, breathe 7s ease-in-out infinite alternate; }

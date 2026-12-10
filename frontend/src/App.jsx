@@ -5,7 +5,7 @@ import { LangCtx, STR } from './i18n.jsx'
 import Overview from './pages/Overview.jsx'
 import Replay from './pages/Replay.jsx'
 import Inspector from './pages/Inspector.jsx'
-import { Aurora, NavPill, Watchman } from './extras.jsx'
+import { LiveGradient, NavPill, Watchman } from './extras.jsx'
 
 function load(key, dflt) { try { return localStorage.getItem(key) || dflt } catch { return dflt } }
 function save(key, v) { try { localStorage.setItem(key, v) } catch { /* private mode */ } }
@@ -37,7 +37,7 @@ export default function App() {
 
   return (
     <LangCtx.Provider value={{ lang, t }}>
-      <Aurora />
+      <LiveGradient />
       <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }}>{t.skip}</a>
       <header className="hdr">
         <div className="wrap">
