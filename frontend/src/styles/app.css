@@ -57,7 +57,7 @@ code, .mono { font-family: var(--mono); font-size: .85em; }
 .cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; align-items: center; }
 
 /* hero */
-.hero { position: relative; overflow: hidden; background: var(--wash), var(--bg); border-bottom: 1px solid var(--rule); }
+.hero { position: relative; overflow: hidden; background: var(--wash); border-bottom: 1px solid var(--rule); }
 .hero .wrap { padding-top: 64px; padding-bottom: 72px; display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; position: relative; z-index: 1; }
 @media (max-width: 900px) { .hero .wrap { grid-template-columns: 1fr; padding-top: 36px; padding-bottom: 48px; } }
 .pill { display: inline-flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--rule); border-radius: 99px; padding: 3px 12px 3px 4px; font-size: .78rem; text-decoration: none; margin-bottom: 20px; }
@@ -245,18 +245,19 @@ html:not(.still) .reveal:not(.in) { opacity: 0; transform: translateY(22px); }
 
 /* Living background, sliding nav pill, Watchman guide. Transform/opacity only; frozen by reduced motion and "still". */
 .aurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.blob { position: absolute; width: 46vmax; aspect-ratio: 1; border-radius: 50%; filter: blur(80px); opacity: .16; }
-.b1 { background: var(--accent); top: -18vmax; left: -12vmax; animation: drift1 38s ease-in-out infinite alternate; }
-.b2 { background: var(--indigo); top: 30vh; right: -16vmax; animation: drift2 46s ease-in-out infinite alternate; }
-.b3 { background: var(--bar-sky); bottom: -22vmax; left: 30vw; opacity: .12; animation: drift1 52s ease-in-out infinite alternate-reverse; }
+.blob { position: absolute; width: 46vmax; aspect-ratio: 1; border-radius: 50%; filter: blur(56px); opacity: .4; }
+.b1 { background: var(--accent); top: -10vmax; left: -14vmax; animation: drift1 38s ease-in-out infinite alternate; }
+.b2 { background: var(--indigo); top: 34vh; right: -12vmax; animation: drift2 46s ease-in-out infinite alternate; }
+.b3 { background: var(--bar-sky); bottom: -14vmax; left: 18vw; opacity: .34; animation: drift1 52s ease-in-out infinite alternate-reverse; }
 @keyframes drift1 { to { transform: translate(14vw, 10vh) scale(1.1); } }
 @keyframes drift2 { to { transform: translate(-12vw, -8vh) scale(.92); } }
-.nav { position: relative; }
+@media (min-width: 861px) { .nav { position: relative; } } /* mobile keeps its absolute dropdown */
 .nav a { position: relative; z-index: 1; }
 .nav-pill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--accentwash); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
 @media (max-width: 860px) { .nav-pill { display: none; } }
 .watchman { position: fixed; z-index: 40; width: 60px; height: 64px; padding: 0; border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; cursor: grab; touch-action: none; transition: transform .2s; }
 .watchman:active { cursor: grabbing; }
+.watchman, .watchman * { user-select: none; -webkit-user-select: none; }
 .watchman .cap { position: relative; z-index: 1; width: 60px; height: 22px; border-radius: 30px 30px 4px 4px; background: var(--indigo); box-shadow: 0 5px 0 -1px var(--ink); display: grid; place-items: center; }
 .watchman .badge { width: 12px; height: 12px; background: var(--hold); clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
 .watchman .eyes { width: 50px; height: 40px; margin-top: -4px; border-radius: 0 0 25px 25px; background: var(--indigo); box-shadow: var(--shadow); display: flex; gap: 8px; align-items: center; justify-content: center; padding-top: 4px; }
@@ -281,10 +282,17 @@ html:not(.still) .reveal:not(.in) { opacity: 0; transform: translateY(22px); }
 .wm-form input { flex: 1; min-width: 0; font: inherit; padding: 8px 10px; border-radius: var(--r); border: 1px solid var(--rule2); background: var(--bg); color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .blob { animation: none; } .pupil, .nav-pill, .watchman { transition: none; } }
 .why-back { position: fixed; inset: 0; z-index: 50; background: color-mix(in srgb, var(--ink) 30%, transparent); }
-.why { position: absolute; top: 0; right: 0; bottom: 0; width: min(460px, 100vw); overflow-y: auto; padding: 20px; background: var(--panel); color: var(--ink); border-left: 1px solid var(--rule2); box-shadow: var(--shadow); animation: whyIn .2s ease-out; }
+.why { position: absolute; top: 0; right: 0; bottom: 0; width: min(460px, 100%); overflow-y: auto; padding: 20px; background: var(--panel); color: var(--ink); border-left: 1px solid var(--rule2); box-shadow: var(--shadow); animation: whyIn .2s ease-out; }
 @keyframes whyIn { from { transform: translateX(24px); opacity: 0; } }
 .why h4 { margin: 14px 0 6px; font-size: .85rem; color: var(--mute); }
 .why-t { width: 100%; border-collapse: collapse; font-size: .85rem; }
 .why-t td { padding: 4px 6px; border-top: 1px solid var(--rule); }
 .why button:focus-visible, .tl .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .why { animation: none; } }
+
+.scenario select { font: inherit; font-size: .9rem; padding: 6px 28px 6px 10px; border-radius: var(--r); border: 1px solid var(--rule2); background: var(--panel); color: var(--ink); max-width: 100%; }
+.scenario select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 520px) { .scenario { display: flex; flex-direction: column; gap: 4px; width: 100%; } }
+.screen > * { overflow-wrap: anywhere; min-width: 0; } /* long JSON lines wrap on phones instead of being cut off */
+@media (max-width: 380px) { .hdr .wrap { gap: 10px; } .brand { gap: 8px; } .brand .logo-mark { width: 32px; height: 32px; } .brand b { font-size: 1rem; } .tools { gap: 6px; } } /* fits a 320 px phone */
+[data-theme="dark"] .blob { opacity: .32; }
