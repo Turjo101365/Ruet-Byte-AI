@@ -146,8 +146,36 @@ def _extract_json(text: str):
         pass
     i, j = text.find("{"), text.rfind("}")
     if i >= 0 and j > i:
-        return json.loads(text[i:j + 1])
+        try:
+            return json.loads(text[i:j + 1])
+        except Exception:
+            return json.loads(_close_brackets(text[i:j + 1]))
     raise BadRule("no json")
+
+
+def _close_brackets(s: str) -> str:
+    """Insert closers a model forgot before an outer one ('...}]' where '...}}]' was meant).
+    Brackets inside strings are left alone. The result must still parse and still win a vote."""
+    out, stack, in_str, esc = [], [], False, False
+    for ch in s:
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+        elif ch == '"':
+            in_str = True
+        elif ch in "{[":
+            stack.append("}" if ch == "{" else "]")
+        elif ch in "}]":
+            while stack and stack[-1] != ch:
+                out.append(stack.pop())
+            if stack:
+                stack.pop()
+        out.append(ch)
+    return "".join(out)
 
 
 # ---------------------------------------------------------------- LLM votes
@@ -169,6 +197,8 @@ async def vote(text: str, provider: str, model: str) -> dict:
         user += (f"\n\nFact {bad} is not in the keyword table. "
                  "Use the exact keyword or undefined.<name>.")
         r = normalize(_extract_json(await llm.complete(provider, model, PROMPT, user)))
+        if _bad_fact(r):
+            raise BadRule("unknown fact after re-ask")  # an invented name must not win a vote
     return r
 
 
