@@ -27,7 +27,7 @@ export default function Inspector() {
 
   return (
     <>
-      <section className="hero">
+      <section className="hero photo-hero" style={{ backgroundImage: 'url(/photos/phone-pay.jpg)' }}>
         <div className="wrap" style={{ gridTemplateColumns: '1fr', paddingBottom: 36 }}>
           <div>
             <span className="label">GET /demo/sessions/:id</span>

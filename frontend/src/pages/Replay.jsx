@@ -47,7 +47,7 @@ export default function Replay() {
 
   return (
     <>
-      <section className="hero">
+      <section className="hero photo-hero" style={{ backgroundImage: 'url(/photos/data-center.jpg)' }}>
         <div className="wrap" style={{ gridTemplateColumns: '1fr', paddingBottom: 36 }}>
           <div>
             <span className="label">Night {night.night} · {night.deliveries.length} {t.events}</span>
