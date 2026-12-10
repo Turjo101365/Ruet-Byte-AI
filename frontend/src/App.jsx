@@ -22,7 +22,7 @@ export function Logo({ size = 18 }) {
 
 export default function App() {
   const [lang, setLang] = useState(() => load('nw-lang', 'en'))
-  const [theme, setTheme] = useState(() => load('nw-theme', 'dark'))
+  const [theme, setTheme] = useState(() => load('nw-theme', 'light'))
   const [still, setStill] = useState(() => load('nw-still', '0') === '1')
   const [open, setOpen] = useState(false)
   const t = STR[lang]
@@ -39,8 +39,7 @@ export default function App() {
       <header className="hdr">
         <div className="wrap">
           <Link to="/" className="brand" aria-label="Night Watch">
-            <span className="logo"><Logo /></span>
-            <span>Night Watch<small>{t.brandSub}</small></span>
+            <b>Night Watch</b><small>{t.brandSub}</small>
           </Link>
           <nav className={`nav ${open ? 'open' : ''}`} aria-label="Main">
             {links.map(([to, label]) => (
@@ -56,6 +55,7 @@ export default function App() {
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
               {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
             </button>
+            <Link to="/replay" className="btn cta-top">{t.runReplay}</Link>
             <button className="iconbtn menu-btn" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>
               <Menu size={17} />
             </button>
@@ -76,7 +76,8 @@ export default function App() {
         <div className="wrap">
           <div className="cols">
             <div>
-              <div className="brand" style={{ marginBottom: 10 }}><span className="logo"><Logo /></span><span>Night Watch</span></div>
+              <div className="name">Night Watch</div>
+              <p className="mono muted" style={{ fontSize: '.68rem', letterSpacing: '.12em', textTransform: 'uppercase', margin: '4px 0 12px' }}>FastAPI · Python · React · Byte City Bank</p>
               <p className="muted" style={{ fontSize: '.88rem', maxWidth: 400 }}>{t.foot}</p>
               <p className="note" style={{ marginTop: 0 }}><Info size={14} style={{ flex: 'none', marginTop: 3 }} /> {t.banner} {t.bannerSub}</p>
             </div>
@@ -86,7 +87,7 @@ export default function App() {
             </div>
             <div>
               <h3>{t.built}</h3>
-              <ul className="muted"><li>FastAPI · Python</li><li>React · Vite</li><li>Claude (rule compiler)</li><li>Render</li></ul>
+              <ul><li>FastAPI · Python</li><li>React · Vite</li><li>Claude (rule compiler)</li><li>Render</li></ul>
             </div>
           </div>
           <div className="bottom">

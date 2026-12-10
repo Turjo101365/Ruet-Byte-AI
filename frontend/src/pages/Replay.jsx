@@ -50,7 +50,7 @@ export default function Replay() {
       <section className="hero">
         <div className="wrap" style={{ gridTemplateColumns: '1fr', paddingBottom: 36 }}>
           <div>
-            <span className="eyebrow">Night {night.night} · {night.deliveries.length} {t.events}</span>
+            <span className="label">Night {night.night} · {night.deliveries.length} {t.events}</span>
             <h1>{t.replayTitle}</h1>
             <p className="lead">{t.replaySub}</p>
             <div className="cta" style={{ alignItems: 'center' }}>
@@ -116,14 +116,14 @@ export default function Replay() {
                 {Object.entries(snap.balances).map(([acc, bal]) => (
                   <div key={acc} style={{ margin: '10px 0' }}>
                     <div className="row" style={{ justifyContent: 'space-between' }}><span className="mono">{acc}</span><b className="mono">৳ {bal.toLocaleString()}</b></div>
-                    <div className="bar"><i style={{ width: `${(bal / maxBal) * 100}%` }} /></div>
+                    <div className="bar2"><i style={{ width: `${(bal / maxBal) * 100}%` }} /></div>
                   </div>
                 ))}
                 <h3 style={{ marginTop: 16 }}>{t.holds}</h3>
                 {snap.open_holds.length ? snap.open_holds.map((h) => (
                   <div key={h.seq} style={{ margin: '8px 0' }}>
                     <div className="row" style={{ justifyContent: 'space-between' }}><span className="mono">seq {h.seq} · {h.account_id}</span><b>৳ {h.amount.toLocaleString()}</b></div>
-                    <div className="bar"><i className="held" style={{ width: `${(h.amount / maxBal) * 100}%` }} /></div>
+                    <div className="bar2"><i className="held" style={{ width: `${(h.amount / maxBal) * 100}%` }} /></div>
                   </div>
                 )) : <p className="muted">{t.none}</p>}
                 <h3 style={{ marginTop: 16 }}>{t.frozen}</h3>
