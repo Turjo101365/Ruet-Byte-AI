@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Routes, Route, NavLink, Link } from 'react-router-dom'
-import { Menu, Moon, Sun, ArrowUp, Pause, Play, Info } from 'lucide-react'
+import { Routes, Route, NavLink, Link, useLocation } from 'react-router-dom'
+import { Menu, Moon, Sun, ArrowUp, ArrowUpRight, Pause, Play, Info } from 'lucide-react'
 import { LangCtx, STR } from './i18n.jsx'
 import Overview from './pages/Overview.jsx'
 import Replay from './pages/Replay.jsx'
@@ -9,15 +9,9 @@ import Inspector from './pages/Inspector.jsx'
 function load(key, dflt) { try { return localStorage.getItem(key) || dflt } catch { return dflt } }
 function save(key, v) { try { localStorage.setItem(key, v) } catch { /* private mode */ } }
 
-// Night Watch mark: a watch-eye over a ledger line.
-export function Logo({ size = 18 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z" stroke="var(--ink)" strokeWidth="1.6" />
-      <circle cx="12" cy="12" r="3" fill="var(--signal)" />
-      <path d="M4 21h16" stroke="var(--signal)" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
-  )
+// Night Watch mark: the shield-and-eye from the official logo, drawn as a vector so it stays sharp.
+export function Logo({ size = 32, title }) {
+  return <img src="/brand/night-watch-icon.svg" width={size} height={size} alt={title || ''} className="logo-mark" />
 }
 
 export default function App() {
@@ -25,6 +19,13 @@ export default function App() {
   const [theme, setTheme] = useState(() => load('nw-theme', 'light'))
   const [still, setStill] = useState(() => load('nw-still', '0') === '1')
   const [open, setOpen] = useState(false)
+  const loc = useLocation()
+  useEffect(() => {
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: 0.12 })
+    const els = document.querySelectorAll('.reveal:not(.in)')
+    els.forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [loc.pathname])
   const t = STR[lang]
 
   useEffect(() => { document.documentElement.dataset.theme = theme; save('nw-theme', theme) }, [theme])
@@ -39,8 +40,7 @@ export default function App() {
       <header className="hdr">
         <div className="wrap">
           <Link to="/" className="brand" aria-label="Night Watch">
-            <img src="/brand/night-watch-icon.svg" alt="" width="40" height="40" />
-            <b>Night Watch</b><small>{t.brandSub}</small>
+            <Logo size={40} /><b>Night Watch</b><small>{t.brandSub}</small>
           </Link>
           <nav className={`nav ${open ? 'open' : ''}`} aria-label="Main">
             {links.map(([to, label]) => (
@@ -75,24 +75,35 @@ export default function App() {
 
       <footer className="ftr">
         <div className="wrap">
-          <div className="cols">
+          <div className="ftr-top">
             <div>
-              <div className="name">Night Watch</div>
-              <p className="mono muted" style={{ fontSize: '.68rem', letterSpacing: '.12em', textTransform: 'uppercase', margin: '4px 0 12px' }}>FastAPI · Python · React · Byte City Bank</p>
-              <p className="muted" style={{ fontSize: '.88rem', maxWidth: 400 }}>{t.foot}</p>
-              <p className="note" style={{ marginTop: 0 }}><Info size={14} style={{ flex: 'none', marginTop: 3 }} /> {t.banner} {t.bannerSub}</p>
-            </div>
-            <div>
-              <h3>{t.explore}</h3>
-              <ul>{links.map(([to, label]) => <li key={to}><Link to={to}>{label}</Link></li>)}</ul>
-            </div>
-            <div>
-              <h3>{t.built}</h3>
-              <ul><li>FastAPI · Python</li><li>React · Vite</li><li>Claude (rule compiler)</li><li>Render</li></ul>
+              <span className="ftr-k">RUET CSE Fest 2K27 · AI Hackathon</span>
+              <div className="row" style={{ gap: 18, alignItems: 'center', marginBottom: 14 }}><Logo size={64} /><p className="ftr-big" style={{ margin: 0 }}>Night <em>Watch</em></p></div>
+              <p className="ftr-lead">{t.foot}</p>
             </div>
           </div>
-          <div className="bottom">
-            <span>© 2026 {t.team} · RUET CSE Fest 2K27</span>
+          <div className="ftr-cols">
+            <div>
+              <span className="ftr-k">{t.explore}</span>
+              <ul>{links.map(([to, label]) => <li key={to}><Link to={to}>{label} <ArrowUpRight size={13} /></Link></li>)}</ul>
+            </div>
+            <div>
+              <span className="ftr-k">{t.built}</span>
+              <ul><li>FastAPI · Python 3.12</li><li>React 18 · Vite</li><li>Claude (rule compiler)</li><li>Render · Singapore</li></ul>
+            </div>
+            <div>
+              <span className="ftr-k">Endpoints</span>
+              <ul className="mono"><li>POST /decide</li><li>GET /health</li><li>GET /demo/sessions/:id</li></ul>
+            </div>
+          </div>
+          <p className="ftr-note ftr-credits">{t.photoCredit}{' '}
+            {[['5480781', 'server racks'], ['5332468', 'contactless'], ['4508751', 'data center'], ['4199525', 'phone pay']].map(([id, n], i) => (
+              <span key={id}>{i ? ', ' : ''}<a href={`https://www.pexels.com/photo/${id}/`} target="_blank" rel="noreferrer" style={{ textDecoration: 'underline' }}>{n}</a></span>
+            ))}
+          </p>
+          <p className="ftr-note"><Info size={14} style={{ flex: 'none', marginTop: 2 }} /> {t.banner} {t.bannerSub}</p>
+          <div className="ftr-bottom">
+            <span>© 2026 {t.team}</span>
             <span className="row">
               <button onClick={() => setStill(!still)}>{still ? <Play size={12} /> : <Pause size={12} />} {still ? t.stillOff : t.stillOn}</button>
               <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}><ArrowUp size={12} /> {t.top}</button>
