@@ -20,7 +20,10 @@ code, .mono { font-family: var(--mono); font-size: .85em; }
 /* header */
 .hdr { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--rule); }
 .hdr .wrap { display: flex; align-items: center; gap: 24px; height: 60px; }
-.brand { display: flex; align-items: baseline; gap: 10px; text-decoration: none; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.logo-mark { flex: none; display: block; }
+.logo-mark .logo-star { animation: twinkle 3s ease-in-out infinite; }
+.brand:hover .logo-mark { transform: rotate(-6deg); transition: transform .25s; }
 .brand b { font-family: var(--serif); font-weight: 500; font-size: 1.15rem; }
 .brand small { font-family: var(--mono); font-size: .64rem; letter-spacing: .16em; text-transform: uppercase; color: var(--mute); }
 .nav { margin-left: auto; display: flex; gap: 2px; }

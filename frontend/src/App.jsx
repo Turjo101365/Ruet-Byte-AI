@@ -12,12 +12,16 @@ function load(key, dflt) { try { return localStorage.getItem(key) || dflt } catc
 function save(key, v) { try { localStorage.setItem(key, v) } catch { /* private mode */ } }
 
 // Night Watch mark: a watch-eye over a ledger line.
-export function Logo({ size = 18 }) {
+// Logo A, "crescent eye": an open eye whose pupil is a crimson crescent moon, with one star.
+export function Logo({ size = 32, title }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z" stroke="var(--ink)" strokeWidth="1.6" />
-      <circle cx="12" cy="12" r="3" fill="var(--signal)" />
-      <path d="M4 21h16" stroke="var(--signal)" strokeWidth="1.6" strokeLinecap="round" />
+    <svg width={size} height={size} viewBox="0 0 64 64" role={title ? 'img' : undefined} aria-hidden={title ? undefined : true} className="logo-mark">
+      {title && <title>{title}</title>}
+      <rect width="64" height="64" rx="14" fill="#14161c" />
+      <path d="M8 32 C18 18 46 18 56 32 C46 46 18 46 8 32 Z" fill="none" stroke="#f4ecd8" strokeWidth="3" strokeLinejoin="round" />
+      <circle cx="32" cy="32" r="9" fill="#a5123a" />
+      <circle cx="35.5" cy="29" r="7.2" fill="#14161c" />
+      <circle className="logo-star" cx="44" cy="14" r="1.4" fill="#f2d06b" />
     </svg>
   )
 }
@@ -53,7 +57,7 @@ export default function App() {
       <header className="hdr">
         <div className="wrap">
           <Link to="/" className="brand" aria-label="Night Watch">
-            <b>Night Watch</b><small>{t.brandSub}</small>
+            <Logo size={34} /><b>Night Watch</b><small>{t.brandSub}</small>
           </Link>
           <nav className={`nav ${open ? 'open' : ''}`} aria-label="Main">
             {links.map(([to, label]) => (
@@ -92,7 +96,7 @@ export default function App() {
           <div className="ftr-top">
             <div>
               <span className="ftr-k">RUET CSE Fest 2K27 · AI Hackathon</span>
-              <p className="ftr-big">Night <em>Watch</em></p>
+              <div className="row" style={{ gap: 18, alignItems: 'center', marginBottom: 14 }}><Logo size={64} /><p className="ftr-big" style={{ margin: 0 }}>Night <em>Watch</em></p></div>
               <p className="ftr-lead">{t.foot}</p>
             </div>
             <div className="ftr-ep">
