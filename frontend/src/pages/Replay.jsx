@@ -1,9 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Play, CheckCircle2, XCircle, Shuffle, Snowflake, Search } from 'lucide-react'
 import { useT } from '../i18n.jsx'
 import { decide, session } from '../api.js'
-import { runNight, diff } from '../replay.js'
+import { runNight, diff, plan } from '../replay.js'
 import night0 from '../data/night0.json'
 import { BackendStatus } from './Overview.jsx'
 
@@ -17,7 +17,11 @@ function Decision({ body, status }) {
 
 export default function Replay() {
   const t = useT()
-  const night = night0
+  const [list, setList] = useState([{ file: 'night0.json', label: 'Night 0 (official)', verified: true }])
+  const [pick, setPick] = useState('night0.json')
+  const [night, setNight] = useState({ ...night0, verified: true })
+  const [mode, setMode] = useState('live')
+  const [wait, setWait] = useState(0)
   const [rows, setRows] = useState({})
   const [busy, setBusy] = useState(false)
   const [sid, setSid] = useState(null)
@@ -28,7 +32,30 @@ export default function Replay() {
     .filter((d) => d.event.type === 'SESSION_START' || d.event.type === 'RULES_UPDATE')
     .map((d) => ({ seq: d.event.seq, rs: d.event.type === 'SESSION_START' ? d.event.config.rules : d.event.rules })), [night])
 
+  useEffect(() => { fetch('/nights/index.json').then((r) => r.ok && r.json()).then((l) => l && setList(l)).catch(() => {}) }, [])
+  useEffect(() => {
+    setRows({}); setSnap(null); setSid(null)
+    if (pick === 'night0.json') { setNight({ ...night0, verified: true }); return }
+    fetch(`/nights/${pick}`).then((r) => r.json()).then(setNight).catch(() => setErr(t.error))
+  }, [pick])
+  // One live run per minute, so a demo cannot flood the shared backend.
+  useEffect(() => {
+    const tick = () => { let last = 0; try { last = +localStorage.getItem('nw-last-run') || 0 } catch { /* ignore */ } setWait(Math.max(0, Math.ceil((last + 60000 - Date.now()) / 1000))) }
+    tick(); const id = setInterval(tick, 1000); return () => clearInterval(id)
+  }, [])
+
+  function recorded() {
+    setSid(null); setSnap(null); setErr(null)
+    const out = {}; let at = 0
+    for (const step of plan(night)) for (const j of step) out[j] = { status: night.deliveries[j].status, body: night.deliveries[j].body, ooo: step.length > 1, at: at++, rec: true }
+    setRows(out)
+  }
+
   async function run() {
+    if (mode === 'recorded') return recorded()
+    if (wait > 0) return
+    try { localStorage.setItem('nw-last-run', String(Date.now())) } catch { /* ignore */ }
+    setWait(60)
     const id = `DEMO-${rid()}`
     setSid(id); setRows({}); setSnap(null); setErr(null); setBusy(true)
     try { localStorage.setItem('nw-last-session', id) } catch { /* ignore */ }
@@ -54,7 +81,16 @@ export default function Replay() {
             <h1>{t.replayTitle}</h1>
             <p className="lead">{t.replaySub}</p>
             <div className="cta" style={{ alignItems: 'center' }}>
-              <button className="btn" onClick={run} disabled={busy}><Play size={16} /> {busy ? t.running : t.run}</button>
+              <label className="muted">Scenario{' '}
+                <select value={pick} onChange={(e) => setPick(e.target.value)} disabled={busy}>
+                  {list.map((n) => <option key={n.file} value={n.file}>{n.label}</option>)}
+                </select>
+              </label>
+              <div className="seg" role="group" aria-label="Mode">
+                <button aria-pressed={mode === 'live'} onClick={() => setMode('live')}>Live</button>
+                <button aria-pressed={mode === 'recorded'} onClick={() => setMode('recorded')}>Recorded</button>
+              </div>
+              <button className="btn" onClick={run} disabled={busy || (mode === 'live' && wait > 0)}><Play size={16} /> {busy ? t.running : mode === 'live' && wait > 0 ? `Live again in ${wait}s` : mode === 'recorded' ? 'Show recorded answers' : t.run}</button>
               <BackendStatus />
             </div>
           </div>
@@ -66,6 +102,7 @@ export default function Replay() {
           <div className="card">
             <div className="card-h"><span>ledger</span>{sid && <span>{t.fresh}: {sid}</span>}</div>
             <div className="row" style={{ alignItems: 'baseline', margin: '10px 0 4px' }}>
+              {!night.verified && <span className="chip">no reference answers</span>}
               <span className="score" style={{ color: done.length && okCount === done.length ? 'var(--approve)' : 'var(--ink)' }}>{done.length ? `${okCount}/${night.deliveries.length}` : `0/${night.deliveries.length}`}</span>
               <span className="muted mono">{t.matched}</span>
             </div>
@@ -97,11 +134,12 @@ export default function Replay() {
                           {Object.entries(g.body.facts).map(([k, v]) => <span key={k} className="chip mono">{k} = {JSON.stringify(v)}</span>)}
                         </div>
                       )}
-                      {ds.length > 0 && <div className="meta no" style={{ marginTop: 4 }}>{t.exp} ≠ {t.got}: {ds.join(', ')}</div>}
+                      {night.verified && ds.length > 0 && <div className="meta no" style={{ marginTop: 4 }}>{t.exp} ≠ {t.got}: {ds.join(', ')}</div>}
                     </div>
                     <div style={{ textAlign: 'right' }}>
-                      {ds.length === 0 ? <CheckCircle2 size={18} className="ok" aria-label="match" /> : <XCircle size={18} className="no" aria-label="diff" />}
-                      <div className="meta">{g.ms} ms</div>
+                      {!night.verified ? <span className="chip">no reference</span>
+                        : ds.length === 0 ? <CheckCircle2 size={18} className="ok" aria-label="match" /> : <XCircle size={18} className="no" aria-label="diff" />}
+                      <div className="meta">{g.rec ? 'recorded' : `${g.ms} ms`}</div>
                     </div>
                   </li>
                 )

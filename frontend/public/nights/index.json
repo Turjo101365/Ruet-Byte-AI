@@ -1,0 +1,14 @@
+[
+ {
+  "file": "night0.json",
+  "label": "Night 0 (official)",
+  "verified": true,
+  "events": 7
+ },
+ {
+  "file": "night_custom1.json",
+  "label": "Custom night 1",
+  "verified": true,
+  "events": 23
+ }
+]
