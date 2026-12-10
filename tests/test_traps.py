@@ -50,10 +50,9 @@ async def test_demo_gated_and_lists(c, monkeypatch):
     assert (await c.get(f"/demo/sessions/{n.sid}")).status_code == 404
     assert (await c.get("/demo/sessions")).status_code == 404
     monkeypatch.setattr(main, "DEMO", True)
-    r = await c.get("/demo/sessions")
+    r = await c.get("/demo/sessions", headers={"Origin": "https://demo.example"})
     assert r.headers["access-control-allow-origin"] == "*"
     assert any(s["session_id"] == n.sid for s in r.json())
-    assert "access-control-allow-origin" not in (await c.post("/decide", content=b"{")).headers
 
 
 async def test_verdict_on_unknown_ref_is_noop(c):

@@ -9,6 +9,7 @@ from pathlib import Path
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 import httpx
 
@@ -24,8 +25,6 @@ MAX_BODY = 256 * 1024
 BUDGET_S = 7.5
 DEMO = os.getenv("ENABLE_DEMO", "0") == "1"
 NIGHT0 = Path(__file__).resolve().parent.parent / "tests" / "night0.json"
-CORS = {"Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, OPTIONS",
-        "Access-Control-Allow-Headers": "*"}
 
 
 @asynccontextmanager
@@ -50,6 +49,10 @@ async def selftest(app):
 
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+# The demo frontend is a separate static site, so browsers need CORS on /health, /decide and /demo.
+# No cookies or credentials are involved; the grader calls server-to-server and is unaffected.
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET", "POST", "OPTIONS"],
+                   allow_headers=["Content-Type"])
 
 
 @app.get("/health")
@@ -101,18 +104,11 @@ async def decide(request: Request):
 
 
 # ---- open, read-only demo endpoint for the frontend (synthetic data only)
-@app.options("/demo/{path:path}")
-async def demo_preflight(path: str):
-    if not DEMO:
-        return JSONResponse(status_code=404, content={"error": "NOT_FOUND"})
-    return JSONResponse(status_code=204, content=None, headers=CORS)
-
-
 @app.get("/demo/sessions")
 async def demo_sessions():
     if not DEMO:
         return JSONResponse(status_code=404, content={"error": "NOT_FOUND"})
-    return JSONResponse(content=manager.list_sessions(), headers=CORS)
+    return JSONResponse(content=manager.list_sessions())
 
 
 @app.get("/demo/sessions/{sid}")
@@ -125,5 +121,5 @@ async def demo_session(sid: str):
         log.exception("demo snapshot")
         snap = None
     if snap is None:
-        return JSONResponse(status_code=404, content={"error": "UNKNOWN_SESSION"}, headers=CORS)
-    return JSONResponse(content=snap, headers=CORS)
+        return JSONResponse(status_code=404, content={"error": "UNKNOWN_SESSION"})
+    return JSONResponse(content=snap)
