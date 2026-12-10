@@ -34,6 +34,45 @@
    ]
   }
  },
+ "10511ef2d8bf5808deaccc5ceed23dff5393a0213f4ffa9b258bcd18806ca75e": {
+  "stop": false,
+  "then": {
+   "decision": "HOLD",
+   "freeze": false,
+   "reason": "NONE"
+  },
+  "when": {
+   "fact": "event.amount",
+   "op": "gte",
+   "value": 5
+  }
+ },
+ "10c130e84cd9117b657818cb015e6700dcbf7bca909ac22c0b471b5a8bf94c0e": {
+  "stop": false,
+  "then": {
+   "decision": "HOLD",
+   "freeze": false,
+   "reason": "NONE"
+  },
+  "when": {
+   "fact": "event.amount",
+   "op": "gte",
+   "value": 5
+  }
+ },
+ "13291a3a5f3038b0790f1cf6799dd0f25306f96022611efb1c4eb2237057de74": {
+  "stop": false,
+  "then": {
+   "decision": "HOLD",
+   "freeze": false,
+   "reason": "NONE"
+  },
+  "when": {
+   "fact": "event.amount",
+   "op": "gte",
+   "value": 5
+  }
+ },
  "17b105b8f063b4e1fd94ea6212980628b6be4dca34c4fd78ecee210456727be0": {
   "stop": false,
   "then": {
@@ -47,6 +86,45 @@
    "value": 1
   }
  },
+ "1f38451b29f73fbe42169d0834cdc63b1be2ac7941ce10bff374804c1e316a61": {
+  "stop": false,
+  "then": {
+   "decision": "HOLD",
+   "freeze": false,
+   "reason": "NONE"
+  },
+  "when": {
+   "fact": "event.amount",
+   "op": "gte",
+   "value": 5
+  }
+ },
+ "2789d22d082c22f6ccb682bb4bb215662c46ac3a0a5f2d9ba0dae65d967b9835": {
+  "stop": false,
+  "then": {
+   "decision": "HOLD",
+   "freeze": false,
+   "reason": "NONE"
+  },
+  "when": {
+   "fact": "event.amount",
+   "op": "gte",
+   "value": 5
+  }
+ },
+ "281f308dc4097294a37c9df0a14f10b186d97248b54e08ba9967ae81444ccc21": {
+  "stop": false,
+  "then": {
+   "decision": "HOLD",
+   "freeze": false,
+   "reason": "NONE"
+  },
+  "when": {
+   "fact": "event.amount",
+   "op": "gte",
+   "value": 5
+  }
+ },
  "2852004d0bc5a038a01e6404e8fd993c020656524f93521997a510249de533d4": {
   "stop": false,
   "then": {
@@ -58,6 +136,32 @@
    "fact": "event.amount",
    "op": "gte",
    "value": 1
+  }
+ },
+ "2ac0f5244370da0cedc0dcc77e870e23f7dbc0afe2f3b922435cd6b4c98a19aa": {
+  "stop": false,
+  "then": {
+   "decision": "HOLD",
+   "freeze": false,
+   "reason": "NONE"
+  },
+  "when": {
+   "fact": "event.amount",
+   "op": "gte",
+   "value": 5
+  }
+ },
+ "3a15b92e118b811be17a8ba7755d8bfccd4c77963d176c6962b4ce472ad3e919": {
+  "stop": false,
+  "then": {
+   "decision": "HOLD",
+   "freeze": false,
+   "reason": "NONE"
+  },
+  "when": {
+   "fact": "event.amount",
+   "op": "gte",
+   "value": 5
   }
  },
  "402ea7ca4e170b3cb185a00f2bc45c026ee83c3234b2d8e6ad234e0023fee2fa": {
@@ -109,6 +213,37 @@
    ]
   }
  },
+ "4b3749c19d76f9da6a9d009f374319a380e66b97733dde6c3f7063c203a9590f": {
+  "stop": false,
+  "then": {
+   "decision": "APPROVE",
+   "freeze": false,
+   "reason": "NONE"
+  },
+  "when": {
+   "not": {
+    "fact": "event.memo",
+    "op": "contains_any",
+    "value": [
+     "never-seen-text",
+     "T-dba93666"
+    ]
+   }
+  }
+ },
+ "4ed9785e33e7471b1c08703f9fbde543cfcf8a35bb69d58f97736bbc75b4f478": {
+  "stop": false,
+  "then": {
+   "decision": "HOLD",
+   "freeze": false,
+   "reason": "NONE"
+  },
+  "when": {
+   "fact": "event.amount",
+   "op": "gte",
+   "value": 5
+  }
+ },
  "5b2883168abd8db74d5fe960ce9d8c24e3a569e17123d98d7cb450e8886e2037": {
   "stop": false,
   "then": {
@@ -122,6 +257,41 @@
    "value": 1
   }
  },
+ "5ea5c76a4d08b4aa694386832b35009cd68406e4155dca471fb0eb4f3ed4a51b": {
+  "stop": false,
+  "then": {
+   "decision": "HOLD",
+   "freeze": false,
+   "reason": "NONE"
+  },
+  "when": {
+   "fact": "event.amount",
+   "op": "gte",
+   "value": 5
+  }
+ },
+ "67808e95a8038a9fe288acc69069817e7969ae9ad5ff70985d22a049b71a49f3": {
+  "stop": true,
+  "then": {
+   "decision": "DECLINE",
+   "freeze": false,
+   "reason": "MULE_ACTIVITY"
+  },
+  "when": {
+   "all": [
+    {
+     "fact": "event.type",
+     "op": "eq",
+     "value": "TRANSFER"
+    },
+    {
+     "fact": "event.amount",
+     "op": "gte",
+     "value": 13000
+    }
+   ]
+  }
+ },
  "68838c6077fa19d719bddd9601eec56a95decba923cb2c3e9b561d634ac08137": {
   "stop": false,
   "then": {
@@ -133,6 +303,28 @@
    "fact": "event.amount",
    "op": "gte",
    "value": 5
+  }
+ },
+ "6b90a8ef79fdd5488543badc6965ec7c2d6977823a218058dd148645b292593b": {
+  "stop": false,
+  "then": {
+   "decision": "HOLD",
+   "freeze": false,
+   "reason": "SOCIAL_ENGINEERING_SCAM"
+  },
+  "when": {
+   "all": [
+    {
+     "fact": "event.type",
+     "op": "eq",
+     "value": "TRANSFER"
+    },
+    {
+     "fact": "event.amount",
+     "op": "gte",
+     "value": 12000
+    }
+   ]
   }
  },
  "74e8dfcc2def041318bb897e50d392f247a4a2f6a33caac666041413c880472c": {
@@ -161,6 +353,78 @@
    "value": 1
   }
  },
+ "763ea84425363a28827d1e268d0f46d999789bc588cb230392c05436cbd5bf70": {
+  "stop": false,
+  "then": {
+   "decision": "HOLD",
+   "freeze": false,
+   "reason": "NONE"
+  },
+  "when": {
+   "fact": "event.amount",
+   "op": "gte",
+   "value": 5
+  }
+ },
+ "7daad85d834bc193467abf200dd8e387a17d4409fe1a69e70cfc935a88574725": {
+  "stop": true,
+  "then": {
+   "decision": "DECLINE",
+   "freeze": false,
+   "reason": "MULE_ACTIVITY"
+  },
+  "when": {
+   "all": [
+    {
+     "fact": "event.type",
+     "op": "eq",
+     "value": "TRANSFER"
+    },
+    {
+     "fact": "event.amount",
+     "op": "gte",
+     "value": 11000
+    }
+   ]
+  }
+ },
+ "848dbceae71b3a424bc561d209c844f5854cfd1b5b8e0a913ff505e714d6e690": {
+  "stop": false,
+  "then": {
+   "decision": "APPROVE",
+   "freeze": false,
+   "reason": "NONE"
+  },
+  "when": {
+   "not": {
+    "fact": "event.type",
+    "op": "eq",
+    "value": "TRANSFER"
+   }
+  }
+ },
+ "87dd2204692b004e6fac5eedc6f95d3fde2d8edad561f1354ab2338bcdab7893": {
+  "stop": true,
+  "then": {
+   "decision": "DECLINE",
+   "freeze": false,
+   "reason": "MULE_ACTIVITY"
+  },
+  "when": {
+   "all": [
+    {
+     "fact": "event.type",
+     "op": "eq",
+     "value": "TRANSFER"
+    },
+    {
+     "fact": "event.amount",
+     "op": "gte",
+     "value": 11000
+    }
+   ]
+  }
+ },
  "8ea58890cfded02f5e3170fe9c847c852227ca26a64720573053ca9d28f5fb0e": {
   "stop": false,
   "then": {
@@ -185,6 +449,32 @@
    "fact": "event.amount",
    "op": "gte",
    "value": 1
+  }
+ },
+ "a4269d7789c0005cf779bb618960e80a906eeff0798f1b4ff0c745a3f70c6a43": {
+  "stop": false,
+  "then": {
+   "decision": "HOLD",
+   "freeze": false,
+   "reason": "NONE"
+  },
+  "when": {
+   "fact": "event.amount",
+   "op": "gte",
+   "value": 5
+  }
+ },
+ "a5d1fb6f0453584cd09f3523547b29d920876ad965cf26ccc7c17c024decfb5e": {
+  "stop": false,
+  "then": {
+   "decision": "HOLD",
+   "freeze": false,
+   "reason": "NONE"
+  },
+  "when": {
+   "fact": "event.amount",
+   "op": "gte",
+   "value": 5
   }
  },
  "adb3d316cd181fe28e868cc2277d2324374f80e5ec88890ac9d8fd730b5aa7b0": {
@@ -226,6 +516,41 @@
    "value": 1
   }
  },
+ "c1c17fa8a0af957989ae248f860279e5ab49dba2f546e4905d6533e04b7c76fd": {
+  "stop": false,
+  "then": {
+   "decision": "HOLD",
+   "freeze": false,
+   "reason": "NONE"
+  },
+  "when": {
+   "fact": "event.amount",
+   "op": "gte",
+   "value": 5
+  }
+ },
+ "cefb015efc8eda25dbe2b9669b0b7a38c7c1442e3dc87f3e5c2d21d7e33609d5": {
+  "stop": true,
+  "then": {
+   "decision": "DECLINE",
+   "freeze": false,
+   "reason": "MULE_ACTIVITY"
+  },
+  "when": {
+   "all": [
+    {
+     "fact": "event.type",
+     "op": "eq",
+     "value": "TRANSFER"
+    },
+    {
+     "fact": "event.amount",
+     "op": "gte",
+     "value": 14000
+    }
+   ]
+  }
+ },
  "e0df09925255055840c0d4d3c92538de44c024b76301a685fd9e1da22b0e768c": {
   "stop": false,
   "then": {
@@ -237,6 +562,28 @@
    "fact": "f.tr_max_60m",
    "op": "gte",
    "value": 1
+  }
+ },
+ "e48ef78ddb09eaa3926ea036143c323fbf0e180f6482a4eedaa0a446dc708bbc": {
+  "stop": true,
+  "then": {
+   "decision": "DECLINE",
+   "freeze": false,
+   "reason": "MULE_ACTIVITY"
+  },
+  "when": {
+   "all": [
+    {
+     "fact": "event.type",
+     "op": "eq",
+     "value": "TRANSFER"
+    },
+    {
+     "fact": "event.amount",
+     "op": "gte",
+     "value": 13000
+    }
+   ]
   }
  },
  "f8cf07efb394ec92bdf137ca220a1dbb1d540500519a50f31dd47cc9e15c30b6": {
