@@ -47,10 +47,13 @@ export function plan(night) {
 
 export async function runNight(night, sid, send, onResult) {
   const d = night.deliveries
+  const home = d.find((x) => x.event?.type === 'SESSION_START')?.event.session_id
   for (const step of plan(night)) {
     const tasks = []
     for (const j of step) {
-      const ev = { ...d[j].event, session_id: sid }
+      const raw = d[j].event
+      // Map the night's own session to the fresh id; a deliberately foreign id (UNKNOWN_SESSION test) stays foreign.
+      const ev = raw && typeof raw === 'object' && !Array.isArray(raw) && raw.session_id === home ? { ...raw, session_id: sid } : raw
       tasks.push(send(ev).then((got) => onResult(j, got, step.length > 1)))
       if (step.length > 1) await sleep(50)
     }
