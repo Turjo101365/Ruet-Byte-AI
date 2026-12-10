@@ -67,7 +67,7 @@ code, .mono { font-family: var(--mono); font-size: .85em; }
 @keyframes bob { 50% { transform: translateY(-10px) rotate(4deg); } }
 
 /* ribbon marquee */
-.ribbon { background: var(--ribbon); border-top: 1px solid var(--rule2); border-bottom: 1px solid var(--rule2); transform: rotate(-1.2deg); margin: -22px -20px 0; position: relative; z-index: 2; overflow: hidden; }
+.ribbon { background: var(--ribbon); border-top: 1px solid var(--rule2); border-bottom: 1px solid var(--rule2); margin: 0; position: relative; z-index: 2; overflow: hidden; }
 .ribbon .track { display: flex; gap: 36px; padding: 10px 0; width: max-content; animation: marquee 40s linear infinite; }
 .ribbon span { font-family: var(--mono); font-size: .78rem; white-space: nowrap; }
 .ribbon span b { font-weight: 700; margin-right: 6px; }
