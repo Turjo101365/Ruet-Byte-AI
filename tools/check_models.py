@@ -32,7 +32,7 @@ def chat_models(p, raw):
         else:
             mid = m.get("id")
             created = m.get("created") or m.get("created_at") or 0
-        if mid and not SKIP.search(mid):
+        if mid and re.fullmatch(r"[\w.:/-]+", mid) and not SKIP.search(mid):
             out.append((str(created), mid))
     out.sort(reverse=True)  # newest first where the provider gives a date
     return [mid for _, mid in out]
@@ -85,7 +85,7 @@ async def main(write):
         text = env.read_text(encoding="utf-8") if env.exists() else ""
         for k, v in lines.items():
             if re.search(rf"^{k}=.*$", text, re.M):
-                text = re.sub(rf"^{k}=.*$", f"{k}={v}", text, flags=re.M)
+                text = re.sub(rf"^{k}=.*$", lambda _m: f"{k}={v}", text, flags=re.M)  # no backslash escapes
             else:
                 text += f"\n{k}={v}\n"
         env.write_text(text, encoding="utf-8")

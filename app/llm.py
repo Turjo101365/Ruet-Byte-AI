@@ -57,6 +57,8 @@ def available(p, m) -> bool:
 def voters(n: int) -> list[tuple[str, str]]:
     """Round-robin over providers (first model of each first), skipping open breakers."""
     per = [[(p, m) for m in models(p) if available(p, m)] for p in enabled()]
+    if not any(per):  # every breaker open: try them anyway (half-open) rather than fail every compile
+        per = [[(p, m) for m in models(p)] for p in enabled()]
     flat = []
     for r in range(max((len(x) for x in per), default=0)):
         flat += [x[r] for x in per if r < len(x)]
@@ -114,7 +116,9 @@ async def complete(provider: str, model: str, system: str, user: str) -> str:
     k = (provider, model)
     try:
         async with _semaphore():
-            out = await _call(provider, model, system, user)
+            # total-time cap, so a hung call raises TimeoutError and counts against the breaker
+            out = await asyncio.wait_for(_call(provider, model, system, user),
+                                         float(os.getenv("LLM_TIMEOUT_S", "6")))
     except asyncio.CancelledError:
         raise
     except Exception as e:

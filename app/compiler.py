@@ -26,6 +26,9 @@ EARLY_AGREE = int(os.getenv("COMPILE_EARLY_AGREE", "2"))
 MAX_RULES = int(os.getenv("MAX_RULES", "50"))
 MAX_TEXT = int(os.getenv("MAX_RULE_TEXT", "4000"))
 MAX_DEPTH = 8
+PER_RULESET_CALLS = int(os.getenv("PER_RULESET_CALLS", "6"))  # leave LLM slots for other nights
+SECOND_VOTE_S = 2.5  # after the first valid vote, wait at most this long for agreement
+MAX_CACHE = 5000
 
 DECISIONS = {"APPROVE", "HOLD", "DECLINE"}
 REASONS = {"ACCOUNT_TAKEOVER", "MULE_ACTIVITY", "SOCIAL_ENGINEERING_SCAM", "CARD_TESTING",
@@ -169,9 +172,14 @@ async def vote(text: str, provider: str, model: str) -> dict:
     return r
 
 
-async def _round(text, voters, deadline, counts, by_canon):
+async def _limited(sem, coro):
+    async with sem:
+        return await coro
+
+
+async def _round(text, voters, deadline, counts, by_canon, sem):
     """Run votes until EARLY_AGREE identical answers or the deadline. Returns the agreed rule or None."""
-    tasks = [asyncio.create_task(vote(text, p, m)) for p, m in voters]
+    tasks = [asyncio.create_task(_limited(sem, vote(text, p, m))) for p, m in voters]
     try:
         pending = set(tasks)
         while pending:
@@ -186,6 +194,7 @@ async def _round(text, voters, deadline, counts, by_canon):
                     by_canon[c] = t.result()
                     if counts[c] >= EARLY_AGREE:
                         return t.result()
+                    deadline = min(deadline, time.monotonic() + SECOND_VOTE_S)
     finally:
         for t in tasks:
             if not t.done():
@@ -193,38 +202,53 @@ async def _round(text, voters, deadline, counts, by_canon):
     return None
 
 
-async def compile_text(text: str, deadline: float) -> dict:
+_inflight: dict[str, asyncio.Task] = {}
+
+
+async def compile_text(text: str, deadline: float, sem: asyncio.Semaphore | None = None) -> dict:
+    """Cached, or one shared compile per text even when several nights send it at once."""
     k = _key(text)
     if k in _cache:
         return _cache[k]
+    task = _inflight.get(k)
+    if task is None:
+        task = asyncio.create_task(_compile(text, k, deadline, sem or asyncio.Semaphore(PER_RULESET_CALLS)))
+        _inflight[k] = task
+        task.add_done_callback(lambda _t: _inflight.pop(k, None))
+    return await asyncio.shield(task)
+
+
+async def _compile(text, k, deadline, sem) -> dict:
     pool = llm.voters(VOTES * 2)
     if not pool:
         raise CompileFailed("no LLM provider configured")
     counts: Counter = Counter()
     by_canon: dict[str, dict] = {}
-    agreed = await _round(text, pool[:VOTES], deadline, counts, by_canon)
+    agreed = await _round(text, pool[:VOTES], deadline, counts, by_canon, sem)
     if agreed is None and not counts and deadline - time.monotonic() > 1.0:
-        agreed = await _round(text, pool[VOTES:], deadline, counts, by_canon)  # retry once, next voters
+        agreed = await _round(text, pool[VOTES:], deadline, counts, by_canon, sem)  # retry once, next voters
     if agreed is None and counts:
         best, n = counts.most_common(1)[0]
         agreed = by_canon[best]
         if n < EARLY_AGREE:
             return agreed  # single vote: use it, but do not cache an unconfirmed answer
     if agreed is None:
-        raise CompileFailed(f"no valid vote for rule text: {text[:80]!r}")
-    _cache[k] = agreed
-    _save_cache()
+        raise CompileFailed("no valid vote")  # rule text stays out of logs
+    if len(_cache) < MAX_CACHE:
+        _cache[k] = agreed
+        _save_cache()
     return agreed
 
 
-async def compile_ruleset(ruleset: dict) -> list[dict]:
+async def compile_ruleset(ruleset: dict, deadline: float | None = None) -> list[dict]:
     """-> list of {id, priority, enabled, when, then, stop}. Disabled rules are not compiled."""
-    deadline = time.monotonic() + DEADLINE_S
+    deadline = min(time.monotonic() + DEADLINE_S, deadline or float("inf"))
+    sem = asyncio.Semaphore(PER_RULESET_CALLS)
     rules = ruleset.get("rules") or []
     enabled = [r for r in rules if r.get("enabled")]
     if len(rules) > MAX_RULES or any(len(r.get("text") or "") > MAX_TEXT for r in enabled):
         raise CompileFailed("ruleset over limits")
-    results = await asyncio.gather(*(compile_text(r["text"], deadline) for r in enabled),
+    results = await asyncio.gather(*(compile_text(r["text"], deadline, sem) for r in enabled),
                                    return_exceptions=True)
     out = []
     for r, res in zip(enabled, results):

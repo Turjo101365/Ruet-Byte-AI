@@ -17,13 +17,15 @@ DUP_IGNORE_RECEIVED_AT = os.getenv("DUP_IGNORE_RECEIVED_AT", "1") == "1"
 BUDGET_S = float(os.getenv("REQUEST_BUDGET_S", "7.5"))
 MAX_SESSIONS = int(os.getenv("MAX_SESSIONS", "2000"))
 SESSION_TTL_S = float(os.getenv("SESSION_TTL_HOURS", "6")) * 3600
+# a compile may run until the oldest waiting event is this old, leaving room to answer within 8 s
+COMPILE_BUDGET_S = float(os.getenv("COMPILE_BUDGET_S", "6.0"))
 
 
 def payload_hash(ev: dict) -> str:
     e = dict(ev)
     if DUP_IGNORE_RECEIVED_AT:
         e.pop("received_at", None)
-    return hashlib.sha256(json.dumps(e, sort_keys=True, ensure_ascii=False,
+    return hashlib.sha256(json.dumps(e, sort_keys=True, ensure_ascii=True,  # lone surrogates must not crash
                                      separators=(",", ":")).encode()).hexdigest()
 
 
@@ -46,7 +48,9 @@ class Session:
         self.responses: dict = {}     # seq -> (status, body, hash)
         self.given_up: set = set()
         self.next_seq = first_seq
-        self.buffer: dict = {}        # seq -> (event, hash, future)
+        self.buffer: dict = {}        # seq -> (event, hash, future, arrived)
+        self.deadline = None          # compile deadline for the event being processed
+        self.releasing = False        # a gap release task is running
         self.gap_since = None
         self.lock = asyncio.Lock()
         self.last_active = time.monotonic()
@@ -96,12 +100,12 @@ class Manager:
             if s in sess.given_up or s < sess.next_seq:
                 return 409, {"error": "STALE_SEQ"}
             if s in sess.buffer:
-                _, bh, fut = sess.buffer[s]
+                _, bh, fut, _ = sess.buffer[s]
                 if bh != h:
                     return 409, {"error": "PAYLOAD_MISMATCH"}
             else:
                 fut = asyncio.get_running_loop().create_future()
-                sess.buffer[s] = (ev, h, fut)
+                sess.buffer[s] = (ev, h, fut, time.monotonic())
                 await self._drain(sess)
 
         try:
@@ -148,7 +152,9 @@ class Manager:
         while sess.next_seq in sess.buffer:
             progressed = True
             seq = sess.next_seq
-            ev, h, fut = sess.buffer.pop(seq)
+            oldest = min(a for *_, a in sess.buffer.values())
+            ev, h, fut, _ = sess.buffer.pop(seq)
+            sess.deadline = oldest + COMPILE_BUDGET_S
             try:
                 if ev["type"] == "SESSION_START" and not sess.started:
                     sess.start(ev)
@@ -181,18 +187,26 @@ class Manager:
                     timeout = (sess.config.get("gap_timeout_ms") or 1500) / 1000.0
                     if now - sess.gap_since < timeout:
                         continue
-                    async with sess.lock:
-                        if not sess.buffer or sess.gap_since is None:
-                            continue
-                        if time.monotonic() - sess.gap_since < timeout:
-                            continue
-                        lowest = min(sess.buffer)
-                        for q in range(sess.next_seq, lowest):
-                            sess.given_up.add(q)
-                        sess.next_seq = lowest
-                        await self._drain(sess)
+                    if not sess.releasing:  # own task: one session's compile never stalls another's gap
+                        sess.releasing = True
+                        asyncio.create_task(self._release(sess, timeout))
             except Exception:
                 log.exception("gap watcher")
+
+    async def _release(self, sess: Session, timeout: float):
+        try:
+            async with sess.lock:
+                if not sess.buffer or sess.gap_since is None or time.monotonic() - sess.gap_since < timeout:
+                    return
+                lowest = min(sess.buffer)
+                for q in range(sess.next_seq, lowest):
+                    sess.given_up.add(q)
+                sess.next_seq = lowest
+                await self._drain(sess)
+        except Exception:
+            log.exception("gap release %s", sess.sid)
+        finally:
+            sess.releasing = False
 
 
 manager = Manager()
