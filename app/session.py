@@ -155,7 +155,7 @@ class Manager:
                 st, body = await pipeline.process(sess, ev)
             except Exception:
                 log.exception("process failed %s seq %s", sess.sid, seq)
-                st, body = pipeline.ack()
+                st, body = pipeline.fallback(sess, ev)
             sess.responses[seq] = (st, body, h)
             sess.events[seq] = ev
             try:
