@@ -59,5 +59,9 @@ See `.env.example` (every key is declared in `render.yaml` with `sync: false`). 
 ## Keep-alive (Render free tier)
 `/health` is pinged every 10 minutes by: a GitHub Actions cron (`.github/workflows/keepalive.yml`, secret `RENDER_URL`), a Render cron job (`scripts/ping.py`, env `TARGET_URL`), cron-job.org, and an in-app self-ping (`app/keepalive.py`).
 
+## Spec ambiguities
+
+- **reason_codes with NONE.** Organiser clarification: "When there are multiple reason codes including NONE, there is no need to include NONE." We list every matched rule's reason in evaluation order, de-duplicated, and drop `NONE` when any other reason exists. Details in [docs/CLARIFICATIONS.md](docs/CLARIFICATIONS.md); tests in `tests/test_reason_codes.py`.
+
 ## AI disclosure
 Built with the help of Claude Code (Anthropic), including ECC and gstack review agents. At runtime, LLMs (see Models used) translate the English rule texts into rule JSON. Only rule texts are sent to an LLM, never memos or event data.
