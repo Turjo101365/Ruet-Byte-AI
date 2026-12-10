@@ -19,6 +19,7 @@ PROVIDERS = {
     "groq": ("GROQ_API_KEY", "https://api.groq.com/openai/v1"),
     "openrouter": ("OPENROUTER_API_KEY", "https://openrouter.ai/api/v1"),
     "deepseek": ("DEEPSEEK_API_KEY", "https://api.deepseek.com/v1"),
+    "nvidia": ("NVIDIA_API_KEY", "https://integrate.api.nvidia.com/v1"),
 }
 ANTHROPIC_URL = "https://api.anthropic.com/v1"
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta"
