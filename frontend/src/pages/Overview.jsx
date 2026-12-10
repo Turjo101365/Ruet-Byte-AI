@@ -46,9 +46,11 @@ const SCORING = [
   ['Ledger', 10], ['Idempotency', 9], ['Validation', 7], ['Isolation', 6],
 ]
 
+// Runs on click, not on load: three checks send bad requests on purpose and browsers log every 4xx in red.
 function useLiveChecks() {
-  const [res, setRes] = useState([null, null, null, null, null])
-  useEffect(() => {
+  const [res, setRes] = useState([undefined, undefined, undefined, undefined, undefined])
+  const run = () => {
+    setRes([null, null, null, null, null])
     const sid = `PROBE-${Math.random().toString(16).slice(2, 8)}`
     const ts = '2026-12-10T22:00:00+06:00'
     const post = (body) => fetch(`${API}/decide`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body })
@@ -61,8 +63,8 @@ function useLiveChecks() {
       () => fetch(`${API}/demo/sessions/${sid}`).then((r) => r.status === 404),
     ]
     checks.forEach((fn, i) => fn().catch(() => false).then((ok) => setRes((r) => r.map((x, j) => (j === i ? ok : x)))))
-  }, [])
-  return res
+  }
+  return [res, run]
 }
 
 function Win({ s }) {
@@ -85,7 +87,7 @@ function Win({ s }) {
 
 export default function Overview() {
   const t = useT()
-  const live = useLiveChecks()
+  const [live, runChecks] = useLiveChecks()
   const passed = live.filter(Boolean).length
   const labels = [[t.c1, 'GET /health'], [t.c2, '400'], [t.c3, '400'], [t.c4, '400'], [t.c5, '404']]
 
@@ -187,12 +189,14 @@ export default function Overview() {
               <div className="card" style={{ padding: 22 }}>
                 <div className="row" style={{ justifyContent: 'space-between', marginBottom: 6 }}>
                   <span className="label" style={{ color: 'var(--mute)', margin: 0 }}>{API}</span>
-                  <span className="big" aria-live="polite">{passed}<small> / 5</small></span>
+                  {live[0] === undefined
+                    ? <button className="btn outline" onClick={runChecks}>{t.runChecks}</button>
+                    : <span className="big" aria-live="polite">{passed}<small> / 5</small></span>}
                 </div>
                 <ul className="check">
                   {labels.map(([l, code], i) => (
                     <li key={l}>
-                      {live[i] === null ? <Loader2 size={16} className="muted" /> : live[i] ? <Check size={16} className="ok" /> : <X size={16} className="no" />}
+                      {live[i] === undefined ? <span className="dot" /> : live[i] === null ? <Loader2 size={16} className="muted" /> : live[i] ? <Check size={16} className="ok" /> : <X size={16} className="no" />}
                       <span>{l}</span><span className="mono">{code}</span>
                     </li>
                   ))}
