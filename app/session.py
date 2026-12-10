@@ -16,7 +16,7 @@ log = logging.getLogger("nightwatch.session")
 DUP_IGNORE_RECEIVED_AT = os.getenv("DUP_IGNORE_RECEIVED_AT", "1") == "1"
 BUDGET_S = float(os.getenv("REQUEST_BUDGET_S", "7.5"))
 MAX_SESSIONS = int(os.getenv("MAX_SESSIONS", "2000"))
-SESSION_TTL_S = float(os.getenv("SESSION_TTL_S", str(6 * 3600)))
+SESSION_TTL_S = float(os.getenv("SESSION_TTL_HOURS", "6")) * 3600
 
 
 def payload_hash(ev: dict) -> str:
@@ -108,7 +108,7 @@ class Manager:
             return await asyncio.wait_for(asyncio.shield(fut), BUDGET_S)
         except asyncio.TimeoutError:
             log.error("timeout waiting for %s seq %s", sid, s)
-            return 503, {"error": "TIMEOUT"}
+            return pipeline.fallback(sess, ev)
 
     def _evict(self):
         now = time.monotonic()
@@ -129,7 +129,8 @@ class Manager:
             st, body, _ = sess.responses.get(seq, (None, {}, None))
             hist.append({"seq": seq, "type": sess.events[seq].get("type"),
                          "decision": body.get("decision", body.get("error")),
-                         "balance_after": body.get("balance_after")})
+                         "balance_after": body.get("balance_after"),
+                         "matched_rules": body.get("matched_rules", [])})
         return {
             "balances": dict(sess.avail),
             "frozen": sorted(sess.frozen),
@@ -137,6 +138,10 @@ class Manager:
                            for q, h in sorted(sess.holds.items()) if h["open"]],
             "history": hist,
         }
+
+    def list_sessions(self):
+        return [{"session_id": k, "started": v.started, "events": len(v.events), "frozen": sorted(v.frozen)}
+                for k, v in self.sessions.items()]
 
     async def _drain(self, sess: Session):
         progressed = False

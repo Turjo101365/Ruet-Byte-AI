@@ -40,7 +40,7 @@ def diff(exp_status, exp_body, status, body):
     return out
 
 
-async def run(path, base, fresh=False):
+async def run(path, base, fresh=False, transport=None, quiet=False):
     night = json.load(open(path, encoding="utf-8"))
     deliveries = night["deliveries"]
     sid_map = {}
@@ -53,7 +53,7 @@ async def run(path, base, fresh=False):
         return ev
 
     results = [None] * len(deliveries)
-    async with httpx.AsyncClient(base_url=base, timeout=15) as c:
+    async with httpx.AsyncClient(base_url=base, timeout=15, transport=transport) as c:
         async def send(i):
             d = deliveries[i]
             t0 = time.monotonic()
@@ -95,11 +95,11 @@ async def run(path, base, fresh=False):
         ds = diff(d["status"], d["body"], st, body)
         seq = d["event"].get("seq")
         if ds:
-            print(f"seq {seq} ({d['event'].get('type')}) [{dt:.2f}s] DIFF: " + "; ".join(ds))
+            print(f"seq {seq} ({d['event'].get('type')}) [{dt:.2f}s] DIFF: " + "; ".join(ds)) if not quiet else None
         else:
             ok += 1
-            print(f"seq {seq} ({d['event'].get('type')}) [{dt:.2f}s] ok")
-    print(f"\n{ok}/{len(deliveries)} deliveries match\n{'PASS' if ok == len(deliveries) else 'FAIL'}")
+            print(f"seq {seq} ({d['event'].get('type')}) [{dt:.2f}s] ok") if not quiet else None
+    quiet or print(f"\n{ok}/{len(deliveries)} deliveries match\n{'PASS' if ok == len(deliveries) else 'FAIL'}")
     return ok == len(deliveries)
 
 
