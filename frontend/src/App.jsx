@@ -9,9 +9,9 @@ import Inspector from './pages/Inspector.jsx'
 function load(key, dflt) { try { return localStorage.getItem(key) || dflt } catch { return dflt } }
 function save(key, v) { try { localStorage.setItem(key, v) } catch { /* private mode */ } }
 
-// Night Watch mark: the shield-and-eye from the official logo, drawn as a vector so it stays sharp.
+// Night Watch mark: the owl shield from the official logo.
 export function Logo({ size = 32, title }) {
-  return <img src="/brand/night-watch-icon.svg" width={size} height={size} alt={title || ''} className="logo-mark" />
+  return <img src="/brand/night-watch-icon-512.png" width={size} height={size} alt={title || ''} className="logo-mark" />
 }
 
 export default function App() {
