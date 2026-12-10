@@ -23,6 +23,8 @@ services:
         sync: false
       - key: DEEPSEEK_API_KEY
         sync: false
+      - key: NVIDIA_API_KEY
+        sync: false
       - key: ANTHROPIC_MODELS
         sync: false
       - key: OPENAI_MODELS
@@ -34,6 +36,8 @@ services:
       - key: OPENROUTER_MODELS
         sync: false
       - key: DEEPSEEK_MODELS
+        sync: false
+      - key: NVIDIA_MODELS
         sync: false
       - key: LLM_TIMEOUT_S
         sync: false
