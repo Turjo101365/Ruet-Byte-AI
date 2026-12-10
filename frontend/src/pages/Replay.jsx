@@ -31,7 +31,7 @@ export default function Replay() {
   const [why, setWhy] = useState(null)
 
   const rulesets = useMemo(() => night.deliveries
-    .filter((d) => d.event.type === 'SESSION_START' || d.event.type === 'RULES_UPDATE')
+    .filter((d) => d.event?.type === 'SESSION_START' || d.event?.type === 'RULES_UPDATE')
     .map((d) => ({ seq: d.event.seq, rs: d.event.type === 'SESSION_START' ? d.event.config.rules : d.event.rules })), [night])
 
   useEffect(() => { fetch('/nights/index.json').then((r) => r.ok && r.json()).then((l) => l && setList(l)).catch(() => {}) }, [])
@@ -109,7 +109,7 @@ export default function Replay() {
 
       <section className="sec">
         <div className="wrap" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.6fr) minmax(0,1fr)', gap: 20 }} id="replay-grid">
-          <div className="card">
+          <div className="card" style={{ alignSelf: 'start' }}>
             <div className="card-h"><span>ledger</span>{sid && <span>{t.fresh}: {sid}</span>}</div>
             <div className="row" style={{ alignItems: 'baseline', margin: '10px 0 4px' }}>
               {!night.verified && <span className="chip">no reference answers</span>}
@@ -125,10 +125,10 @@ export default function Replay() {
                 const ds = diff(d, g)
                 return (
                   <li key={j} className={`d-${g.body?.error || !g.body ? 'err' : g.body.decision}`}>
-                    <span className="seq">seq {d.event.seq}</span>
+                    <span className="seq">seq {d.event?.seq ?? '?'}</span>
                     <div>
                       <div className="row" style={{ gap: 8 }}>
-                        <span className="ty">{d.event.type}</span>
+                        <span className="ty">{d.event?.type ?? 'raw body'}</span>
                         <Decision body={g.body} status={g.status} />
                         {g.ooo && <span className="chip"><Shuffle size={12} /> {t.oooTag}</span>}
                         {g.body?.actions?.length > 0 && <span className="chip DECLINE"><Snowflake size={12} /> FREEZE</span>}
@@ -156,6 +156,14 @@ export default function Replay() {
                   </li>
                 )
               })}
+              {/* not yet answered: show the queue so the card is never an empty box */}
+              {night.deliveries.map((d, j) => !(j in rows) && (
+                <li key={`q${j}`} className="queued" aria-hidden="true">
+                  <span className="seq">seq {d.event?.seq ?? '?'}</span>
+                  <span className="ty">{d.event?.type ?? 'raw body'}</span>
+                  <span className="meta">{d.delay_ms ? `+${d.delay_ms} ms` : 'queued'}</span>
+                </li>
+              ))}
             </ol>
           </div>
 
