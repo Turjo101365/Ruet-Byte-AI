@@ -39,6 +39,7 @@ async def lifespan(app):
 
 async def selftest(app):
     """Replay Night 0 in-process (cached rules, no LLM) and log the result."""
+    before = set(manager.sessions)
     try:
         from tests import replay
         ok = await replay.run(str(NIGHT0), "http://selftest", fresh=True,
@@ -46,6 +47,9 @@ async def selftest(app):
         log.info("SELFTEST %s", "PASS" if ok else "FAIL")
     except Exception:
         log.exception("SELFTEST FAIL")
+    finally:
+        for sid in set(manager.sessions) - before:  # self-test nights must not show up in the demo
+            manager.sessions.pop(sid, None)
 
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
@@ -74,6 +78,9 @@ async def decide(request: Request):
     t0 = time.monotonic()
     sid = seq = typ = ev = None
     try:
+        cl = request.headers.get("content-length", "")
+        if cl.isdigit() and int(cl) > MAX_BODY:  # reject before reading the body
+            return _err(400, "MALFORMED_JSON")
         raw = await request.body()
         if len(raw) > MAX_BODY:
             return _err(400, "MALFORMED_JSON")

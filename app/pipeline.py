@@ -49,7 +49,7 @@ def hour_bucket(ts: str) -> str:
 async def install_ruleset(sess, ruleset) -> bool:
     """Compile and install. Returns False on compilation failure (state unchanged)."""
     try:
-        compiled = await compiler.compile_ruleset(ruleset)
+        compiled = await compiler.compile_ruleset(ruleset, getattr(sess, "deadline", None))
     except compiler.CompileFailed:
         return False
     except Exception:
