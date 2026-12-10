@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { X } from 'lucide-react'
+import { API } from './api.js'
 
 // Living gradient: three blurred blobs drifting on transforms only. Frozen by reduced motion and "still".
 export function Aurora() {
@@ -85,12 +86,23 @@ export function Watchman() {
   useEffect(() => { try { localStorage.setItem(SPOT, JSON.stringify(pos)) } catch { /* private mode */ } }, [pos])
   useEffect(() => { if (open) field.current?.focus() }, [open])
 
-  const ask = (text) => {
+  const fixed = (text) => {
     const hit = answer(text)
-    setMsgs((m) => [...m, { who: 'me', text },
-      hit ? { who: 'bot', text: hit.a, go: hit.go, goLabel: hit.goLabel, src: hit.q }
-          : { who: 'bot', text: 'I only know about Night Watch. Try one of the questions below.' }])
+    return hit ? { who: 'bot', text: hit.a, go: hit.go, goLabel: hit.goLabel, src: `Guide › ${hit.q}` }
+      : { who: 'bot', text: 'I only know about Night Watch. Try one of the questions below.' }
+  }
+  // Chips use the fixed guide; typed questions go to a free model via /guide (question text only), with the fixed guide as fallback.
+  const ask = async (text, typed) => {
     setInput('')
+    if (!typed) { setMsgs((m) => [...m, { who: 'me', text }, fixed(text)]); return }
+    setMsgs((m) => [...m, { who: 'me', text }, { who: 'bot', text: 'Thinking…', pending: true }])
+    let reply
+    try {
+      const r = await fetch(`${API}/guide`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: text.slice(0, 400) }) })
+      const j = await r.json()
+      reply = r.ok && j.answer ? { who: 'bot', text: j.answer, src: 'AI guide (free model, answers only about Night Watch)' } : fixed(text)
+    } catch { reply = fixed(text) }
+    setMsgs((m) => [...m.filter((x) => !x.pending), reply])
   }
   const faceKeys = (e) => {
     const step = 16, k = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[e.key]
@@ -129,13 +141,13 @@ export function Watchman() {
               <div key={i} className={`wm-msg ${m.who}`}>
                 <p>{m.text}</p>
                 {m.go && <button className="btn" onClick={() => { nav(m.go); setOpen(false) }}>{m.goLabel}</button>}
-                {m.src && <small>Source: Guide › {m.src}</small>}
+                {m.src && <small>Source: {m.src}</small>}
               </div>
             ))}
           </div>
           <div className="wm-chips">{GUIDE.map((g) => <button key={g.id} onClick={() => ask(g.q)}>{g.q}</button>)}</div>
-          <form className="wm-form" onSubmit={(e) => { e.preventDefault(); if (input.trim()) ask(input.trim()) }}>
-            <input ref={field} value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask about Night Watch" aria-label="Your question" />
+          <form className="wm-form" onSubmit={(e) => { e.preventDefault(); if (input.trim()) ask(input.trim(), true) }}>
+            <input ref={field} value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask about Night Watch" maxLength={400} aria-label="Your question" />
             <button className="btn" type="submit">Ask</button>
           </form>
         </div>
