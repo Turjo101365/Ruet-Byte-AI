@@ -35,7 +35,7 @@ export default function App() {
 
   return (
     <LangCtx.Provider value={{ lang, t }}>
-      <a className="skip" href="#main">{t.skip}</a>
+      <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }}>{t.skip}</a>
       <header className="hdr">
         <div className="wrap">
           <Link to="/" className="brand" aria-label="Night Watch">

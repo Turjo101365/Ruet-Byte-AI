@@ -102,7 +102,7 @@ export default function Overview() {
             <p className="lead">{t.lead2}</p>
             <div className="cta">
               <Link to="/replay" className="btn">{t.runReplay} <ArrowRight size={15} /></Link>
-              <a href="#work" className="btn ghost">{t.seeWork}</a>
+              <button type="button" className="btn ghost" onClick={() => document.getElementById('work')?.scrollIntoView({ behavior: 'smooth' })}>{t.seeWork}</button>
             </div>
             <p style={{ marginTop: 16 }}><BackendStatus /></p>
           </div>
