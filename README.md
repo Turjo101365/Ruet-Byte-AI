@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/assets/night-watch-logo.png" width="420" alt="Night Watch logo: a shield with a watching eye"></p>
+
 # Night Watch — RUET CSE Fest 2K27 AI Hackathon
 
 Real-time fraud rule engine for Byte City Bank. One HTTP service:

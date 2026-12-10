@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Night Watch">
+  <defs>
+    <!-- the shield line breaks where the eye crosses it, as in the logo -->
+    <mask id="nw-gap">
+      <rect width="512" height="512" fill="#fff"/>
+      <path d="M60 276Q256 92 452 276Q256 460 60 276Z" fill="#000" stroke="#000" stroke-width="28" stroke-linejoin="round"/>
+    </mask>
+    <mask id="nw-moon">
+      <rect width="512" height="512" fill="#fff"/>
+      <circle cx="280" cy="256" r="50" fill="#000"/>
+    </mask>
+  </defs>
+  <path d="M256 52L70 128V232C70 340 160 420 256 466C352 420 442 340 442 232V128Z" fill="none"
+        stroke="#FF3D9A" stroke-width="30" stroke-linejoin="round" mask="url(#nw-gap)"/>
+  <g stroke="#FFD36E" stroke-width="18" stroke-linecap="round">
+    <path d="M256 97V136"/>
+    <path d="M172 132L199 160"/>
+    <path d="M340 132L313 160"/>
+  </g>
+  <path d="M60 276Q256 92 452 276Q256 460 60 276Z" fill="#FF9F43" stroke="#FF9F43" stroke-width="6" stroke-linejoin="round"/>
+  <circle cx="256" cy="276" r="60" fill="#FFD36E" mask="url(#nw-moon)"/>
+</svg>
