@@ -3,6 +3,9 @@ import { createContext, useContext } from 'react'
 // UI strings only. Event data, rule texts and codes are never translated.
 export const STR = {
   en: {
+    sortLabel: 'Out of order, answered in order', sortTitle: 'Late events wait their turn.', sortAria: 'Events arrive as seq 3, 1, 2; seq 3 waits in the buffer until 1 and 2 are processed.',
+    sortBody: 'Events can arrive shuffled. A seq that comes early waits in the reorder buffer and its HTTP call stays open. When the missing seqs arrive, everything runs in order. If a gap lasts 1500 ms, the missing seqs are given up and the queue moves on.',
+    sortArrive: 'arrives', sortBuffer: 'reorder buffer', sortProcess: 'processed in order',
     newPill: 'Night 0 replays with 0 diffs', h1a: 'A rule engine that keeps', h1b: 'every Taka', h1c: 'where it belongs.',
     prompt: '$ night-watch · POST /decide', lead2: 'Night Watch applies the bank’s fraud rules, spoken in plain English, to a late, doubled and shuffled stream of events, and answers each one exactly, in under 8 seconds.',
     seeWork: 'See how it works', workLabel: 'Inside the service', workTitle: 'Four stages, every event, in strict order.',
@@ -39,6 +42,9 @@ export const STR = {
     error: 'Could not reach the backend.',
   },
   bn: {
+    sortLabel: 'এলোমেলো আসে, ক্রমে উত্তর', sortTitle: 'দেরির ইভেন্ট নিজের পালার জন্য অপেক্ষা করে।', sortAria: 'ইভেন্ট আসে seq 3, 1, 2 ক্রমে; 1 ও 2 প্রসেস না হওয়া পর্যন্ত seq 3 বাফারে অপেক্ষা করে।',
+    sortBody: 'ইভেন্ট এলোমেলো আসতে পারে। আগে আসা seq রিঅর্ডার বাফারে অপেক্ষা করে, তার HTTP কল খোলা থাকে। বাকি seq এলে সব ক্রমে চলে। কোনো ফাঁক 1500 ms থাকলে হারানো seq বাদ দিয়ে সারি এগিয়ে যায়।',
+    sortArrive: 'আসে', sortBuffer: 'রিঅর্ডার বাফার', sortProcess: 'ক্রমে প্রসেস',
     newPill: 'Night 0 রিপ্লেতে ০ পার্থক্য', h1a: 'একটি রুল ইঞ্জিন, যা রাখে', h1b: 'প্রতিটি টাকা', h1c: 'ঠিক জায়গায়।',
     prompt: '$ night-watch · POST /decide', lead2: 'Night Watch সাধারণ ইংরেজিতে বলা ব্যাংকের ফ্রড রুল প্রয়োগ করে দেরিতে আসা, দ্বিগুণ ও এলোমেলো ইভেন্টে, আর ৮ সেকেন্ডের মধ্যে প্রতিটির সঠিক উত্তর দেয়।',
     seeWork: 'কীভাবে কাজ করে', workLabel: 'সার্ভিসের ভেতরে', workTitle: 'চারটি ধাপ, প্রতিটি ইভেন্ট, কঠোর ক্রমে।',

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Routes, Route, NavLink, Link } from 'react-router-dom'
+import { Routes, Route, NavLink, Link, useLocation } from 'react-router-dom'
 import { Menu, Moon, Sun, ArrowUp, ArrowUpRight, Pause, Play, Info, Copy, Check } from 'lucide-react'
 import { LangCtx, STR } from './i18n.jsx'
 import Overview, { BackendStatus } from './pages/Overview.jsx'
 import { API } from './api.js'
+import { CityNight } from './illustrations.jsx'
 import Replay from './pages/Replay.jsx'
 import Inspector from './pages/Inspector.jsx'
 
@@ -27,6 +28,13 @@ export default function App() {
   const [still, setStill] = useState(() => load('nw-still', '0') === '1')
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
+  const loc = useLocation()
+  useEffect(() => {
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: 0.12 })
+    const els = document.querySelectorAll('.reveal:not(.in)')
+    els.forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [loc.pathname])
   const copyEp = () => {
     const url = `${API.startsWith('http') ? API : location.origin + API}/decide`
     navigator.clipboard?.writeText(url).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500) }).catch(() => {})
@@ -78,6 +86,7 @@ export default function App() {
         </Routes>
       </main>
 
+      <CityNight />
       <footer className="ftr">
         <div className="wrap">
           <div className="ftr-top">
