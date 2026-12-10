@@ -84,6 +84,12 @@ export function Watchman() {
     return () => window.removeEventListener('pointermove', move)
   }, [])
   useEffect(() => { try { localStorage.setItem(SPOT, JSON.stringify(pos)) } catch { /* private mode */ } }, [pos])
+  // A spot saved on a wide screen must still fit a phone: re-clamp on load and on resize.
+  useEffect(() => {
+    const fit = () => setPos((p) => clamp(p.r, p.b))
+    fit(); window.addEventListener('resize', fit)
+    return () => window.removeEventListener('resize', fit)
+  }, [])
   useEffect(() => { if (open) field.current?.focus() }, [open])
 
   const fixed = (text) => {
@@ -133,8 +139,8 @@ export function Watchman() {
       </button>
       {open && (
         <div ref={panel} className="wm-panel" role="dialog" aria-modal="true" aria-label="Watchman guide" onKeyDown={panelKeys}
-          style={{ right: Math.max(8, Math.min(pos.r, window.innerWidth - 392)), bottom: pos.b + 72 }}>
-          <div className="wm-head"><b>Watchman</b><span>guide · answers from a fixed text</span>
+          style={{ right: Math.max(8, Math.min(pos.r, window.innerWidth - 392)), bottom: Math.min(pos.b + 72, Math.max(8, window.innerHeight - 200)) }}>
+          <div className="wm-head"><b>Watchman</b><span>guide · only about Night Watch</span>
             <button className="iconbtn" aria-label="Close" onClick={() => { setOpen(false); face.current?.focus() }}><X size={16} /></button></div>
           <div className="wm-log" aria-live="polite">
             {msgs.map((m, i) => (

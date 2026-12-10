@@ -20,7 +20,7 @@ export default function Replay() {
   const t = useT()
   const [list, setList] = useState([{ file: 'night0.json', label: 'Night 0 (official)', verified: true }])
   const [pick, setPick] = useState('night0.json')
-  const [night, setNight] = useState({ ...night0, verified: true, title: 'Account takeover' })
+  const [night, setNight] = useState({ ...night0, verified: true, title: 'Account takeover', description: 'The official practice night: logins, a SIM swap out of order, a rules update, then a transfer the rules hold.' })
   const [mode, setMode] = useState('live')
   const [wait, setWait] = useState(0)
   const [rows, setRows] = useState({})
@@ -37,7 +37,7 @@ export default function Replay() {
   useEffect(() => { fetch('/nights/index.json').then((r) => r.ok && r.json()).then((l) => l && setList(l)).catch(() => {}) }, [])
   useEffect(() => {
     setRows({}); setSnap(null); setSid(null)
-    if (pick === 'night0.json') { setNight({ ...night0, verified: true, title: 'Account takeover' }); return }
+    if (pick === 'night0.json') { setNight({ ...night0, verified: true, title: 'Account takeover', description: 'The official practice night: logins, a SIM swap out of order, a rules update, then a transfer the rules hold.' }); return }
     fetch(`/nights/${pick}`).then((r) => r.json()).then(setNight).catch(() => setErr(t.error))
   }, [pick])
   // One live run per minute, so a demo cannot flood the shared backend.
@@ -91,7 +91,7 @@ export default function Replay() {
             <h1>{t.replayTitle}</h1>
             <p className="lead">{night.title ? <><b>{night.title}.</b> {night.description}</> : t.replaySub}</p>
             <div className="cta" style={{ alignItems: 'center' }}>
-              <label className="muted">Scenario{' '}
+              <label className="muted scenario">Scenario{' '}
                 <select value={pick} onChange={(e) => setPick(e.target.value)} disabled={busy}>
                   {list.map((n) => <option key={n.file} value={n.file}>{n.label}</option>)}
                 </select>
