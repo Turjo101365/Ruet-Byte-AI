@@ -295,4 +295,4 @@ Built with the help of Claude Code (Anthropic), including ECC and gstack review 
 
 ## Team
 
-Team: &lt;names&gt;
+Team: Last Call
