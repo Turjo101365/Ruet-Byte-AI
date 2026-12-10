@@ -16,6 +16,14 @@ import httpx
 GRADED = ("decision", "reason_codes", "matched_rules", "actions", "balance_after", "facts")
 
 
+def _seq(d):
+    return d["event"].get("seq") if isinstance(d["event"], dict) else None
+
+
+def _typ(d):
+    return d["event"].get("type") if isinstance(d["event"], dict) else "non-object"
+
+
 def diff(exp_status, exp_body, status, body):
     out = []
     if status != exp_status:
@@ -47,7 +55,7 @@ async def run(path, base, fresh=False, transport=None, quiet=False):
 
     def prep(ev):
         ev = json.loads(json.dumps(ev))
-        if fresh and "session_id" in ev:
+        if fresh and isinstance(ev, dict) and "session_id" in ev:
             sid_map.setdefault(ev["session_id"], f"{ev['session_id']}-{uuid.uuid4().hex[:8]}")
             ev["session_id"] = sid_map[ev["session_id"]]
         return ev
@@ -78,8 +86,8 @@ async def run(path, base, fresh=False, transport=None, quiet=False):
                 order = night.get("waves", [{}])[wave_idx].get("order") if wave_idx < len(night.get("waves", [])) else None
                 wave_idx += 1
                 if order:
-                    by_seq = {deliveries[j]["event"].get("seq"): j for j in idxs}
-                    idxs = [by_seq[s] for s in order if s in by_seq] + [j for j in idxs if deliveries[j]["event"].get("seq") not in order]
+                    by_seq = {_seq(deliveries[j]): j for j in idxs}
+                    idxs = [by_seq[s] for s in order if s in by_seq] + [j for j in idxs if _seq(deliveries[j]) not in order]
                 tasks = []
                 for j in idxs:
                     tasks.append(asyncio.create_task(send(j)))
@@ -93,12 +101,12 @@ async def run(path, base, fresh=False, transport=None, quiet=False):
     for d, res in zip(deliveries, results):
         st, body, dt = res
         ds = diff(d["status"], d["body"], st, body)
-        seq = d["event"].get("seq")
+        seq = _seq(d)
         if ds:
-            print(f"seq {seq} ({d['event'].get('type')}) [{dt:.2f}s] DIFF: " + "; ".join(ds)) if not quiet else None
+            print(f"seq {seq} ({_typ(d)}) [{dt:.2f}s] DIFF: " + "; ".join(ds)) if not quiet else None
         else:
             ok += 1
-            print(f"seq {seq} ({d['event'].get('type')}) [{dt:.2f}s] ok") if not quiet else None
+            print(f"seq {seq} ({_typ(d)}) [{dt:.2f}s] ok") if not quiet else None
     quiet or print(f"\n{ok}/{len(deliveries)} deliveries match\n{'PASS' if ok == len(deliveries) else 'FAIL'}")
     return ok == len(deliveries)
 
