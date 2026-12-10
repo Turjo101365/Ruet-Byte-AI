@@ -131,21 +131,6 @@ export default function Overview() {
       </div>
 
 
-      <section className="sec">
-        <div className="wrap">
-          <span className="label reveal">{t.galLabel}</span>
-          <h2 className="reveal" style={{ maxWidth: 640 }}>{t.galTitle}</h2>
-          <div className="gallery">
-            {[['skyline-neon', t.gal1], ['dhaka-street', t.gal2], ['dhaka-highway', t.gal3]].map(([f, cap], i) => (
-              <figure key={f} className={`ph reveal${i === 0 ? ' wide' : ''}`} style={{ transitionDelay: `${i * 0.08}s` }}>
-                <img src={`/photos/${f}.jpg`} alt={cap} loading="lazy" decoding="async" />
-                <figcaption>{cap}</figcaption>
-              </figure>
-            ))}
-          </div>
-        </div>
-      </section>
-
       <section className="sec" id="work">
         <div className="wrap">
           <span className="label">{t.workLabel}</span>
