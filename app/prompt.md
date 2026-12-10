@@ -39,8 +39,17 @@ Operators:
   "is not equal to" is only ever neq. "contains any of these, ignoring case: ..." -> contains_any [...].
   An empty list or group is said with what it gives: "one of an empty list of values, which is never true" -> in []; "all of an empty list of
   conditions, which is always true" -> {"all": []}; "any of an empty list of conditions" -> {"any": []}.
+  The words "which is never true" are only ever `in []` (a list of VALUES, on the fact named) or {"any": []} (a list of CONDITIONS).
+  NEVER write {"all": []} for "never true": {"all": []} is ALWAYS true. Keep the named fact: "the biller category is one of an
+  empty list of values" -> {"fact":"event.biller_category","op":"in","value":[]}, not a bare group.
 - Grouping: "both ... and ..." -> all; "either ... or ..." -> any; "all of these: ..." -> all; "any one of these: ..." -> any;
   a spoken list ("three things: ...") -> all of them. Nest exactly as said. A top-level "if A, and B, and on top of both either C or D" = all[A, B, any[C, D]].
+- Event field or feature: a feature (f.*) is ALWAYS said as a count, sum, largest amount, latest value or "minutes since",
+  of EARLIER history. A plain property of THIS event is an event field: "the device" / "the event's device" -> event.device_id
+  (f.new_device is only "the new device of the customer's latest earlier device change"); "the agent" / "the MFS agent" ->
+  event.agent_id (f.agents_90m is only "the number of different agents ... in the 90 minutes"); "the payee's first-seen
+  date/field on this event" -> event.counterparty.first_seen (counterparty.first_seen_days is only "how many days ago ...").
+  Never invent a name such as counterparty.first_seen: a fact is an event.<path>, a built-in, a table feature or undefined.*.
 - Nothing extra: every part of the condition is said, and nothing else. Do not add conditions. Do not drop conditions.
 - Whether something is a transfer, an MFS cash-out etc. is a condition on event.type and must be included when said
   (e.g. "it's a transfer to a payee they have never paid before" -> counterparty.is_new eq true — and ONLY that keyword when the phrase is just
@@ -138,3 +147,6 @@ Output: {"when":{"all":[{"fact":"f.failed_logins_45m","op":"gte","value":2},{"fa
 
 Text: "Approve it with no fraud reason and keep checking the rest when the memo contains any of these, ignoring case: \"salary\", \"বেতন\"."
 Output: {"when":{"fact":"event.memo","op":"contains_any","value":["salary","বেতন"]},"then":{"decision":"APPROVE","reason":"NONE","freeze":false},"stop":false}
+
+Text: "Hold it for the analysts as card testing and keep checking the rest when both of these hold: the entry mode is one of an empty list of values, which is never true, and either the card was used at a point of sale or any of an empty list of conditions is met, which is never true."
+Output: {"when":{"all":[{"fact":"event.entry_mode","op":"in","value":[]},{"any":[{"fact":"event.entry_mode","op":"eq","value":"POS"},{"any":[]}]}]},"then":{"decision":"HOLD","reason":"CARD_TESTING","freeze":false},"stop":false}
