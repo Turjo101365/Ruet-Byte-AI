@@ -99,7 +99,7 @@ async def run(path, base, fresh=False):
         else:
             ok += 1
             print(f"seq {seq} ({d['event'].get('type')}) [{dt:.2f}s] ok")
-    print(f"\n{ok}/{len(deliveries)} deliveries match")
+    print(f"\n{ok}/{len(deliveries)} deliveries match\n{'PASS' if ok == len(deliveries) else 'FAIL'}")
     return ok == len(deliveries)
 
 
