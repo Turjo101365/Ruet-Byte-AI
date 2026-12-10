@@ -135,6 +135,7 @@ code, .mono { font-family: var(--mono); font-size: .85em; }
 .tl .seq { font-family: var(--mono); font-size: .76rem; color: var(--mute); padding-top: 3px; }
 .tl .ty { font-family: var(--mono); font-weight: 600; font-size: .85rem; }
 .tl .meta { font-family: var(--mono); font-size: .7rem; color: var(--mute); }
+.tl li.queued { opacity: .55; padding: 8px 0; animation: none; }
 .ok { color: var(--approve); }
 .no { color: var(--decline); }
 @keyframes rise { from { opacity: 0; transform: translateY(5px); } }
