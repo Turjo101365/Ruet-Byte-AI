@@ -64,6 +64,24 @@ async def health():
     return {"status": "ok"}
 
 
+@app.post("/guide")
+async def guide_route(request: Request):
+    # Watchman: only the visitor's question goes to a model; any failure is 503, never 500.
+    import json
+    from . import guide
+    try:
+        raw = await request.body()
+        q = json.loads(raw).get("question") if len(raw) <= 4096 else None
+    except Exception:
+        q = None
+    if not isinstance(q, str) or not q.strip() or len(q) > guide.MAX_Q:
+        return _err(400, "BAD_QUESTION")
+    try:
+        return {"answer": await guide.answer(q.strip())}
+    except Exception:
+        return _err(503, "GUIDE_UNAVAILABLE")
+
+
 @app.get("/")
 async def root():
     return {"service": "night-watch", "status": "ok"}
