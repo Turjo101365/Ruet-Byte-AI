@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight, Check, X, Loader2 } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, X, Loader2, ShieldCheck, Lock, Languages } from 'lucide-react'
+import { SortAnim } from '../illustrations.jsx'
 import { useT } from '../i18n.jsx'
 import { API, health } from '../api.js'
 
@@ -96,7 +97,6 @@ export default function Overview() {
         <span className="float" style={{ width: 64, height: 64, right: '7%', bottom: '14%', borderColor: '#ff9a6b', animationDelay: '-4s' }} />
         <div className="wrap">
           <div>
-            <Link to="/replay" className="pill"><b>Live</b>{t.newPill} <ArrowRight size={13} /></Link>
             <h1>{t.h1a} <em>{t.h1b}</em> {t.h1c}</h1>
             <p className="prompt">{t.prompt}</p>
             <p className="lead">{t.lead2}</p>
@@ -108,7 +108,7 @@ export default function Overview() {
           </div>
           <div className="win" style={{ transform: 'rotate(1.5deg)' }}>
             <div className="bar" style={{ background: 'var(--bar-coral)' }}><span>DECIDE.LOG</span><span><i /><i /></span></div>
-            <div className="screen" style={{ minHeight: 0 }}>
+            <div className="screen typed" style={{ minHeight: 0 }}>
               <div><span className="d">POST</span> /decide <span className="d">seq 6 TRANSFER A-113 ৳15000</span></div>
               <div><span className="g">✓</span> validate <span className="d">· session S-014 · account A-113</span></div>
               <div><span className="g">✓</span> sequence <span className="d">· next_seq 6 · buffer empty</span></div>
@@ -130,19 +130,36 @@ export default function Overview() {
         <div className="facts wrap"><span>FastAPI · single worker</span><span>in-memory, one session per night</span><span>EN / বাং</span></div>
       </div>
 
+
       <section className="sec" id="work">
         <div className="wrap">
           <span className="label">{t.workLabel}</span>
           <h2 style={{ maxWidth: 640, marginBottom: 32 }}>{t.workTitle}</h2>
-          <div className="wins">{STAGES.map((s) => <Win key={s.file} s={s} />)}</div>
+          <div className="wins">{STAGES.map((s) => <div className="reveal" key={s.file} style={{ display: 'flex' }}><Win s={s} /></div>)}</div>
           <div style={{ textAlign: 'center', marginTop: 36 }}>
             <Link to="/replay" className="btn chunky">{t.runReplay} <ArrowRight size={15} /></Link>
           </div>
         </div>
       </section>
 
-      <section className="sec alt">
-        <div className="wrap"><p className="quote">{t.quote}</p><p className="cite">{t.quoteCite}</p></div>
+      <section className="sec">
+        <div className="wrap split sortsec">
+          <div className="reveal">
+            <span className="label">{t.sortLabel}</span>
+            <h2>{t.sortTitle}</h2>
+            <p className="muted">{t.sortBody}</p>
+          </div>
+          <div className="win reveal">
+            <div className="bar" style={{ background: 'var(--bar-sky)' }}><span>REORDER.BUF</span><span><i /><i /></span></div>
+            <div className="screen" style={{ padding: 14 }}>
+              <SortAnim labels={{ aria: t.sortAria, arrive: t.sortArrive, buffer: t.sortBuffer, process: t.sortProcess }} />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="photo-band" style={{ backgroundImage: 'url(/photos/server-racks.jpg)' }}>
+        <div className="wrap reveal"><p className="quote">{t.quote}</p><p className="cite">{t.quoteCite}</p></div>
       </section>
 
       <section className="sec">
@@ -150,8 +167,8 @@ export default function Overview() {
           <p className="quote" style={{ textAlign: 'left', maxWidth: 680, margin: 0 }}>{t.q2}</p>
           <p className="muted" style={{ fontSize: '.85rem', margin: '10px 0 30px' }}>— {t.q2c}</p>
           <div className="grid3">
-            {[[t.p1t, t.p1d], [t.p2t, t.p2d], [t.p3t, t.p3d]].map(([h, d], i) => (
-              <div className="card" key={h}><span className="n">0{i + 1}</span><h3 style={{ margin: '8px 0 6px' }}>{h}</h3><p className="muted" style={{ margin: 0, fontSize: '.9rem' }}>{d}</p></div>
+            {[[t.p1t, t.p1d, ShieldCheck], [t.p2t, t.p2d, Lock], [t.p3t, t.p3d, Languages]].map(([h, d, Ico], i) => (
+              <div className="card reveal" key={h} style={{ transitionDelay: `${i * 0.1}s` }}><div className="row" style={{ justifyContent: 'space-between' }}><span className="ico"><Ico size={20} /></span><span className="n">0{i + 1}</span></div><h3 style={{ margin: '8px 0 6px' }}>{h}</h3><p className="muted" style={{ margin: 0, fontSize: '.9rem' }}>{d}</p></div>
             ))}
           </div>
         </div>
@@ -159,7 +176,7 @@ export default function Overview() {
 
       <section className="sec">
         <div className="wrap">
-          <div className="dotgrid split">
+          <div className="dotgrid split reveal">
             <div>
               <span className="label">{t.checkLabel}</span>
               <h2>{t.checkTitle}</h2>
@@ -193,8 +210,12 @@ export default function Overview() {
             <span className="label">{t.resLabel}</span>
             <h2>{t.resTitle}</h2>
             <p className="muted">{t.limitsTitle} {t.l1}</p>
+            <figure className="ph reveal" style={{ marginTop: 24 }}>
+              <img src="/photos/contactless.jpg" alt={t.galPay} loading="lazy" decoding="async" />
+              <figcaption>{t.galPay}</figcaption>
+            </figure>
           </div>
-          <ul className="results">
+          <ul className="results reveal">
             {SCORING.map(([d, m]) => <li key={d}><b>{d}</b><span className="mono">{m} marks</span></li>)}
           </ul>
         </div>
@@ -202,7 +223,7 @@ export default function Overview() {
 
       <section className="sec" style={{ borderBottom: 0 }}>
         <div className="wrap">
-          <div className="card bigcta">
+          <div className="card bigcta reveal">
             <h2>{t.ctaBig}</h2>
             <p className="muted">{t.ctaSub}</p>
             <Link to="/replay" className="btn">{t.runReplay} <ArrowUpRight size={15} /></Link>
