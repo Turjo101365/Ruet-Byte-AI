@@ -296,3 +296,20 @@ Built with the help of Claude Code (Anthropic), including ECC and gstack review 
 ## Team
 
 Team: Last Call
+
+## Docker
+
+GitHub Actions (`.github/workflows/docker-publish.yml`) builds two images on every push and pushes them to Docker Hub from `main` and from `v*` tags:
+
+| Image | What it runs | Port |
+|---|---|---|
+| `<dockerhub-user>/nightwatch-api` | the FastAPI service in `app/` | 8000 |
+| `<dockerhub-user>/nightwatch-web` | the demo site in `frontend/`, served by nginx | 8080 |
+
+```bash
+docker compose up --build                                   # both together; keys come from .env if present
+docker run -p 8000:8000 --env-file .env <dockerhub-user>/nightwatch-api
+docker run -p 8080:8080 -e API_URL=https://your-api.onrender.com <dockerhub-user>/nightwatch-web
+```
+
+The web container forwards `/api/*` to `API_URL` (default `http://api:8000`, the compose service). Model keys (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY` and the rest) are passed at run time and never copied into the image.

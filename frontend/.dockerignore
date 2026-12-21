@@ -1,0 +1,13 @@
+.git
+.github
+node_modules
+dist
+build
+docs
+**/.env
+**/.env.*
+!**/.env.example
+**/*.log
+.DS_Store
+Dockerfile
+.dockerignore
