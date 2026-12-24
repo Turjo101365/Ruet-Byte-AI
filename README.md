@@ -202,7 +202,7 @@ Run locally on Python 3.14 against `uvicorn app.main:app --port 8000 --workers 1
 
 | Check | Command | Result |
 |---|---|---|
-| Unit and integration tests | `python -m pytest -q` | 58 passed |
+| Unit and integration tests | `python -m pytest -q` | 58 passed, 1 skipped without a provider key |
 | Night 0 replay | `python tests/replay.py tests/night0.json http://localhost:8000 --fresh` | 7/7 deliveries match, PASS |
 | Load test | `python tests/load_test.py http://localhost:8000` | PASS: 30-transfer burst spent 100000 of 100000 (no overspend); 5 parallel Night 0 replays PASS (no cross-session leak) |
 | Fuzz | `python tests/fuzz.py http://localhost:8000 5` | PASS: 5 nights, 123 events (random ooo waves, duplicates, dropped seq) |

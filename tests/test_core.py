@@ -260,7 +260,16 @@ async def test_422_stored(c, monkeypatch):
     assert await n.post(e) == (422, {"error": "COMPILATION_FAILED"})
 
 
-async def test_demo_endpoint(c):
+async def test_demo_endpoint_is_off_by_default(c, monkeypatch):
+    monkeypatch.setattr("app.main.DEMO", False)
+    n = Night(c)
+    await n.start()
+    assert (await c.get("/demo/sessions")).status_code == 404
+    assert (await c.get(f"/demo/sessions/{n.sid}")).status_code == 404
+
+
+async def test_demo_endpoint(c, monkeypatch):
+    monkeypatch.setattr("app.main.DEMO", True)
     n = Night(c)
     await n.start()
     await n.post(n.transfer(1, 100))
